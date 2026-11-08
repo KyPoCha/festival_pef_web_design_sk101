@@ -1,7 +1,7 @@
 /* Tranzistor 2027 – skript webu
    Stránky jsou předem vygenerované jako hotové HTML (tools/build_site.py), takže obsah je čitelný
    i bez JavaScriptu. Skript jen přidává interaktivitu: filtry programu a účinkujících, Můj program
-   s upozorněním na kolize, vyhledávání, „Právě teď“ a odpočet. Data pro tyto funkce čte
+   s upozorněním na kolize, rezervace míst na workshopech, vyhledávání, „Právě teď“ a odpočet. Data pro tyto funkce čte
    z window.TRANZISTOR_DATA (js/data.js, odvozeno z data.json). Klasický skript bez modulů –
    <script type="module"> prohlížeč ze souboru (file://) nenačte. */
 (function () {
@@ -12,6 +12,7 @@
   var STORE_KEY = 'tranzistor:muj-program';
   var NOW_KEY = 'tranzistor:cas';
   var LAST_PROGRAM_KEY = 'tranzistor:posledni-program';
+  var RES_KEY = 'tranzistor:rezervace';
   var TZ = '+02:00';
 
   // ---------------------------------------------------------------- ikony
@@ -92,13 +93,19 @@
     return sim ? { ms: ms(sim + ':00' + TZ), simulated: sim } : { ms: Date.now(), simulated: null };
   }
   var NOW = currentTime();
+  function today() { // pražské datum zobrazovaného času (letní čas, +02:00)
+    return NOW.simulated ? NOW.simulated.slice(0, 10) : new Date(NOW.ms + 2 * 3600000).toISOString().slice(0, 10);
+  }
   function simLabel(sim) {
     var day = D.days.filter(function (d) { return d.date === sim.slice(0, 10); })[0];
     return (day ? day.weekday : sim.slice(0, 10)) + ' ' + sim.slice(11, 16);
   }
 
   // ---------------------------------------------------------------- Můj program
-  function saved() { return read('localStorage', STORE_KEY, []).filter(function (id) { return EV[id]; }); }
+  function saved() {
+    var list = read('localStorage', STORE_KEY, []); // poškozená nebo cizí hodnota nesmí shodit skript
+    return Array.isArray(list) ? list.filter(function (id) { return typeof id === 'string' && EV[id]; }) : [];
+  }
   function isSaved(id) { return saved().indexOf(id) !== -1; }
   function setSaved(list) { write('localStorage', STORE_KEY, list); updateBadge(); }
   function toggleSaved(id) {
@@ -114,23 +121,47 @@
     $$('[data-my-count-sr]').forEach(function (s) { s.textContent = ', ' + n + ' ' + pluralCz(n, 'uložená položka', 'uložené položky', 'uložených položek'); });
     $$('[data-my-count-label]').forEach(function (b) { b.textContent = n + ' ' + pluralCz(n, 'uložená položka', 'uložené položky', 'uložených položek'); });
   }
+  // Rezervace místa na workshopu: { e021: { jmeno, pocet, vytvoreno } }. Rezervovaná položka je vždy i v Mém programu.
+  function reservations() {
+    var all = read('localStorage', RES_KEY, {}), out = {};
+    if (all && typeof all === 'object' && !Array.isArray(all)) Object.keys(all).forEach(function (id) {
+      var r = all[id];
+      if (EV[id] && r && typeof r.jmeno === 'string' && r.pocet > 0) out[id] = r;
+    });
+    return out;
+  }
+  function reservationOf(id) { return reservations()[id] || null; }
+  function setReservation(id, r) {
+    var all = reservations();
+    if (r) all[id] = r; else delete all[id];
+    write('localStorage', RES_KEY, all);
+  }
+  function seats(n) { return n + ' ' + pluralCz(n, 'místo', 'místa', 'míst'); }
+  function tenBefore(iso) { // rezervace propadá 10 minut před začátkem
+    var m = parseInt(iso.slice(11, 13), 10) * 60 + parseInt(iso.slice(14, 16), 10) - 10;
+    return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2);
+  }
+  function changed() { document.dispatchEvent(new CustomEvent('tranzistor:saved')); }
   function conflictsOf(list) {
     var pairs = [];
     for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) if (overlaps(list[i], list[j])) pairs.push([list[i], list[j]]);
     return pairs;
   }
 
-  var toastTimer = null;
-  function announce(text, undoId) {
+  // Potvrzení akce; opts.undo je funkce pro tlačítko „Vrátit“ (místo dialogu „Opravdu?“)
+  var toastTimer = null, pendingUndo = null;
+  function announce(text, opts) {
+    opts = opts || {};
     var t = $('#toast');
     if (!t) return;
-    t.innerHTML = icon(undoId && !isSaved(undoId) ? 'remove' : 'check', 'toast__icon') + '<span class="toast__text">' + esc(text) + '</span> ' +
-      (undoId ? '<button type="button" class="toast__undo" data-undo="' + undoId + '">' + icon('undo') + 'Vrátit</button>' : '');
+    pendingUndo = opts.undo || null;
+    t.innerHTML = icon(opts.icon || 'check', 'toast__icon') + '<span class="toast__text">' + esc(text) + '</span> ' +
+      (pendingUndo ? '<button type="button" class="toast__undo" data-undo>' + icon('undo') + 'Vrátit</button>' : '');
     t.classList.remove('is-shown');
     void t.offsetWidth; // znovu spustí animaci vyjetí
     t.classList.add('is-shown');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('is-shown'); t.innerHTML = ''; }, undoId ? 6000 : 3500);
+    toastTimer = setTimeout(function () { t.classList.remove('is-shown'); t.innerHTML = ''; pendingUndo = null; }, pendingUndo ? 6000 : 3500);
   }
 
   // ---------------------------------------------------------------- komponenty vykreslované skriptem
@@ -148,10 +179,12 @@
   }
   function eventCard(e, opts) {
     opts = opts || {};
+    var r = opts.reservation;
     return '<li><article class="card event-card event-card--' + e.trackId + (opts.conflict ? ' is-conflict' : '') + '">' +
       '<p class="event-card__time">' + icon('clock', 'icon--time') + time(e.start) + '<span>do ' + time(e.end) + '</span></p>' +
       '<div class="event-card__body"><h4><a href="' + eventUrl(e) + '">' + esc(e.title) + '</a></h4>' +
       '<p class="event-card__where">' + icon('place', 'icon--inline') + esc(VE[e.venueId].name) + ' · ' + esc(names(e.performerIds)) + '</p>' +
+      (r ? '<p class="event-card__reservation">' + icon('ticket', 'icon--inline') + 'Rezervováno: ' + seats(r.pocet) + ' na jméno ' + esc(r.jmeno) + '</p>' : '') +
       eventTags(e) + '</div><div class="event-card__actions">' + saveButton(e) + '</div></article></li>';
   }
   function eventRow(e, showDay) {
@@ -197,7 +230,8 @@
         '<ul class="now-list grid grid--3">' + D.venues.map(function (v) {
           var nn = nowAndNext(v.id);
           var line = function (lbl, e) {
-            return '<p><span class="now-label">' + lbl + '</span><br>' + (e ? time(e.start) + '–' + time(e.end) + ' <a href="' + eventUrl(e) + '">' + esc(e.title) + '</a>' : '—') + '</p>';
+            var day = e && e.start.slice(0, 10) !== today() ? esc(DA[e.dayId].weekday) + ' ' : ''; // další položka může být až zítra
+            return '<p><span class="now-label">' + lbl + '</span><br>' + (e ? day + time(e.start) + '–' + time(e.end) + ' <a href="' + eventUrl(e) + '">' + esc(e.title) + '</a>' : '—') + '</p>';
           };
           return '<li class="card now-item"><h3><a href="' + venueUrl(v) + '">' + esc(v.name) + '</a></h3>' + line('Právě teď', nn.now) + line('Následuje', nn.next) + '</li>';
         }).join('') + '</ul>';
@@ -274,7 +308,60 @@
     var back = $('.back-link');
     var last = read('sessionStorage', LAST_PROGRAM_KEY, null);
     if (back && last) back.setAttribute('href', ROOT + last);
+    reservationBox();
   };
+
+  // Rezervace místa na workshopu (jen u položek s povinnou rezervací)
+  function reservationBox() {
+    var box = $('#rezervace');
+    if (!box) return;
+    var e = EV[box.getAttribute('data-event')], form = $('form', box), state = $('.reservation__state', box);
+    var name = form.elements.jmeno, error = $('#rez-chyba');
+    function render() {
+      var r = reservationOf(e.id), closed = NOW.ms > ms(e.start) - 600000;
+      form.hidden = !!r || closed;
+      if (r) {
+        state.innerHTML = '<div class="reservation__done" tabindex="-1">' + icon('check', 'reservation__icon') +
+          '<p><strong>Místo rezervováno</strong> na jméno ' + esc(r.jmeno) + ', ' + seats(r.pocet) + '. Přijďte nejpozději v ' +
+          tenBefore(e.start) + ', potom rezervace propadá. Najdete ji i v <a href="' + ROOT + 'muj-program.html">Mém programu</a>.</p>' +
+          '<p><button type="button" class="button button--ghost" data-cancel-reservation>Zrušit rezervaci</button></p></div>';
+      } else state.innerHTML = closed ? '<p class="reservation__closed">Rezervace se uzavřela 10 minut před začátkem dílny.</p>' : '';
+    }
+    function showError(text) {
+      error.textContent = text;
+      error.hidden = !text;
+      if (text) name.setAttribute('aria-invalid', 'true'); else name.removeAttribute('aria-invalid');
+    }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var jmeno = name.value.trim().replace(/\s+/g, ' ');
+      if (jmeno.length < 2) { showError('Vyplňte jméno a příjmení, na které místo rezervujeme.'); name.focus(); return; }
+      showError('');
+      setReservation(e.id, { jmeno: jmeno, pocet: parseInt(form.elements.pocet.value, 10), vytvoreno: new Date().toISOString() });
+      if (!isSaved(e.id)) toggleSaved(e.id);
+      syncButtons(e);
+      changed(); // vykreslí i tento blok
+      $('.reservation__done', box).focus();
+      announce('Místo rezervováno: ' + e.title);
+    });
+    box.addEventListener('click', function (ev) {
+      if (!ev.target.closest('[data-cancel-reservation]')) return;
+      var r = reservationOf(e.id);
+      setReservation(e.id, null);
+      changed();
+      name.value = r.jmeno;
+      name.focus();
+      announce('Rezervace zrušena: ' + e.title, { icon: 'remove', undo: function () {
+        setReservation(e.id, r);
+        if (!isSaved(e.id)) toggleSaved(e.id);
+        syncButtons(e);
+        changed();
+        announce('Rezervace obnovena: ' + e.title);
+      } });
+    });
+    document.addEventListener('tranzistor:saved', render);
+    render();
+  }
 
   // Účinkující: filtr a řazení existujících karet
   pages.performers = function () {
@@ -318,7 +405,8 @@
     $$('[data-now-venue]').forEach(function (el) {
       var nn = nowAndNext(el.getAttribute('data-now-venue'));
       el.innerHTML = nn.now ? 'Právě teď: <a href="' + eventUrl(nn.now) + '">' + esc(nn.now.title) + '</a>'
-        : (nn.next ? 'Další: ' + esc(DA[nn.next.dayId].label) + ' ' + time(nn.next.start) + ' <a href="' + eventUrl(nn.next) + '">' + esc(nn.next.title) + '</a>' : '');
+        : (nn.next ? 'Další: ' + esc(DA[nn.next.dayId].label) + ' ' + time(nn.next.start) + ' <a href="' + eventUrl(nn.next) + '">' + esc(nn.next.title) + '</a>'
+          : 'Program scény letos skončil.');
     });
   };
 
@@ -350,11 +438,22 @@
       var pairs = conflictsOf(list), inConflict = {};
       pairs.forEach(function (pr) { inConflict[pr[0].id] = inConflict[pr[1].id] = true; });
       box.innerHTML = '<p data-my-count-label></p>' + conflictPanel(pairs) +
-        groupByDay(list, function (e) { return eventCard(e, { conflict: inConflict[e.id] }); }) +
+        groupByDay(list, function (e) { return eventCard(e, { conflict: inConflict[e.id], reservation: reservationOf(e.id) }); }) +
         '<p><button type="button" class="button button--ghost" id="smazat-vse">Odebrat vše</button></p>';
       updateBadge();
       $('#smazat-vse').addEventListener('click', function () {
-        if (window.confirm('Opravdu odebrat všechny položky z Mého programu?')) { setSaved([]); render(); announce('Můj program je prázdný.'); }
+        var before = saved(), res = reservations();
+        setSaved([]);
+        write('localStorage', RES_KEY, {});
+        changed();
+        $('h1').setAttribute('tabindex', '-1');
+        $('h1').focus();
+        announce('Můj program je prázdný' + (Object.keys(res).length ? ', rezervace zrušeny.' : '.'), { icon: 'remove', undo: function () {
+          setSaved(before);
+          write('localStorage', RES_KEY, res);
+          changed();
+          announce('Můj program je zpět.');
+        } });
       });
     }
     document.addEventListener('tranzistor:saved', render);
@@ -421,6 +520,7 @@
   };
 
   // ---------------------------------------------------------------- společné chování
+  function syncButtons(e) { $$('[data-save="' + e.id + '"]').forEach(function (btn) { btn.outerHTML = saveButton(e); }); }
   function syncSaveButtons() {
     $$('[data-save]').forEach(function (btn) {
       var e = EV[btn.getAttribute('data-save')];
@@ -446,23 +546,31 @@
       });
     }
     document.addEventListener('click', function (ev) {
-      var u = ev.target.closest('[data-undo]');
-      if (u) {
-        var ue = EV[u.getAttribute('data-undo')], back = toggleSaved(ue.id);
-        $$('[data-save="' + ue.id + '"]').forEach(function (btn) { btn.outerHTML = saveButton(ue); });
-        announce((back ? 'Vráceno do Mého programu: ' : 'Odebráno z Mého programu: ') + ue.title);
-        document.dispatchEvent(new CustomEvent('tranzistor:saved'));
+      if (ev.target.closest('[data-undo]')) {
+        var undo = pendingUndo;
+        pendingUndo = null;
+        if (undo) undo();
         return;
       }
       var b = ev.target.closest('[data-save]');
       if (!b) return;
       var e = EV[b.getAttribute('data-save')];
-      var added = toggleSaved(e.id);
-      $$('[data-save="' + e.id + '"]').forEach(function (btn) { btn.outerHTML = saveButton(e); });
+      var res = reservationOf(e.id), added = toggleSaved(e.id);
+      if (!added && res) setReservation(e.id, null); // bez položky v Mém programu nemá rezervace smysl
+      syncButtons(e);
       var again = $('[data-save="' + e.id + '"]');
       if (again && document.body.dataset.page !== 'my') again.focus();
-      announce((added ? 'Přidáno do Mého programu: ' : 'Odebráno z Mého programu: ') + e.title, e.id);
-      document.dispatchEvent(new CustomEvent('tranzistor:saved'));
+      announce((added ? 'Přidáno do Mého programu: ' : res ? 'Odebráno z Mého programu a rezervace zrušena: ' : 'Odebráno z Mého programu: ') + e.title, {
+        icon: added ? 'check' : 'remove',
+        undo: function () {
+          var back = toggleSaved(e.id);
+          if (back && res) setReservation(e.id, res);
+          syncButtons(e);
+          changed();
+          announce((back ? 'Vráceno do Mého programu: ' : 'Odebráno z Mého programu: ') + e.title, { icon: back ? 'check' : 'remove' });
+        }
+      });
+      changed();
     });
     syncSaveButtons();
     updateBadge();

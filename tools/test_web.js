@@ -11,7 +11,7 @@ const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web'));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const url = (p) => 'file://' + path.join(ROOT, p);
-const PAGES = ['index.html', 'program.html', 'program/sum-a-signal.html', 'ucinkujici.html', 'ucinkujici/kristyna-malatova.html',
+const PAGES = ['index.html', 'program.html', 'program/sum-a-signal.html', 'program/rodinna-dilna-svetelny-brouk.html', 'ucinkujici.html', 'ucinkujici/kristyna-malatova.html',
   'sceny.html', 'sceny/nabrezi.html', 'muj-program.html', 'prakticke-informace.html', 'hledani.html?q=malatova', 'o-festivalu.html'];
 let failures = 0;
 const ok = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) failures++; };
@@ -48,6 +48,55 @@ ok(new Set(titles).size === titles.length, 'každá stránka má jiný titulek')
 (async () => {
   const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 
+  // ---------- strukturovaná data odpovídají viditelnému obsahu (bez JavaScriptu, jak stránku vidí většina robotů)
+  {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    const mismatch = [];
+    for (const f of files) {
+      await page.goto('file://' + f);
+      const missing = await page.evaluate(() => {
+        // obsah sbalených bloků (časté dotazy) je na stránce také, proto textContent bez skriptů
+        const body = document.body.cloneNode(true);
+        body.querySelectorAll('script, style, template').forEach((n) => n.remove());
+        const text = body.textContent.replace(/\s+/g, ' ');
+        const want = [];
+        const walk = (o, key) => {
+          if (Array.isArray(o)) return o.forEach((x) => walk(x, key));
+          if (o && typeof o === 'object') {
+            if (o['@type'] === 'BreadcrumbList' || o['@type'] === 'WebSite') return;
+            return Object.keys(o).forEach((k) => walk(o[k], k));
+          }
+          if (typeof o !== 'string' && typeof o !== 'number') return;
+          const v = String(o);
+          if (['name', 'description', 'text', 'email', 'streetAddress', 'jobTitle', 'maximumAttendeeCapacity'].includes(key)) want.push(v);
+          if (['startDate', 'endDate'].includes(key) && v.length > 10) want.push(v.slice(11, 16));
+        };
+        document.querySelectorAll('script[type="application/ld+json"]').forEach((s) => walk(JSON.parse(s.textContent)));
+        const norm = (x) => x.replace(/\s+/g, ' ').replace(/(\d) (\d{3})\b/g, '$1$2');
+        return want.filter((w) => !norm(text).includes(norm(w)));
+      });
+      if (missing.length) mismatch.push(path.relative(ROOT, f) + ': ' + missing.slice(0, 3).join(' | '));
+    }
+    ok(!mismatch.length, 'JSON-LD na všech stránkách: názvy, popisy, časy, kontakty a kapacity jsou vidět i na stránce' +
+      (mismatch.length ? ' – ' + mismatch.length + ' stránek, např. ' + mismatch.slice(0, 4).join(' ; ') : ''));
+    await ctx.close();
+  }
+
+  // ---------- plynulá responzivita: šířky od 320 do 1920 px a telefon na šířku
+  for (const vp of [320, 375, 414, 480, 600, 768, 900, 1024, 1366, 1920].map((w) => ({ width: w, height: 800 })).concat([{ width: 844, height: 390 }])) {
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    const wide = [];
+    for (const p of PAGES) {
+      await page.goto(url(p));
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (over > 0) wide.push(p + ' (' + over + ' px)');
+    }
+    ok(!wide.length, `šířka ${vp.width}×${vp.height}: žádná stránka nepřetéká vodorovně` + (wide.length ? ': ' + wide.join(', ') : ''));
+    await ctx.close();
+  }
+
   // ---------- stránky na mobilu a desktopu
   for (const vp of [{ name: 'mobil', width: 360, height: 780 }, { name: 'desktop', width: 1280, height: 860 }]) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
@@ -64,12 +113,14 @@ ok(new Set(titles).size === titles.length, 'každá stránka má jiný titulek')
         let jump = null; for (let i = 1; i < hs.length; i++) if (hs[i] - hs[i - 1] > 1) { jump = hs[i - 1] + '→' + hs[i]; break; }
         return { overflow: document.documentElement.scrollWidth - window.innerWidth, dup: ids.filter((id, i) => ids.indexOf(id) !== i),
           jump, imgs: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')),
-          h1: document.querySelectorAll('h1').length };
+          h1: document.querySelectorAll('h1').length,
+          shownHidden: [...document.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.id || e.className) };
       });
       const label = vp.name + ' ' + p;
       ok(!errors.length, label + ' – bez chyb v konzoli' + (errors.length ? ': ' + errors.join(' | ') : ''));
       ok(r.overflow <= 0, label + ' – bez vodorovného přetečení (' + r.overflow + ' px)');
       ok(!r.dup.length && r.h1 === 1 && !r.jump, label + ' – unikátní id, jeden h1, nadpisy bez přeskoku' + (r.dup.length || r.jump ? ' ' + r.dup.join(',') + ' ' + r.jump : ''));
+      ok(!r.shownHidden.length, label + ' – prvky s atributem hidden nejsou vidět' + (r.shownHidden.length ? ': ' + r.shownHidden.join(',') : ''));
       ok(!r.imgs.length, label + ' – obrázky se načetly' + (r.imgs.length ? ': ' + r.imgs.join(',') : ''));
       await page.close();
     }
@@ -145,14 +196,33 @@ ok(new Set(titles).size === titles.length, 'každá stránka má jiný titulek')
   await page.goto(url('index.html?cas=2027-06-05T19:45'));
   ok((await page.textContent('#prave-ted')).includes('Šum a Signál'), 'S4 sobota 19:45: na Nábřeží běží Šum a Signál');
   ok(await page.isVisible('.sim-bar'), 'S4 zobrazený čas je viditelně označen');
+  ok((await page.textContent('#prave-ted')).includes('neděle 10:00'), 'S4 položka, která je až další den, má uvedený den');
+  await page.goto(url('sceny.html?cas=2027-06-06T23:30'));
+  ok((await page.textContent('[data-now-venue="v01"]')).includes('skončil'), 'S4 po festivalu scény říkají, že program skončil');
   await page.goto(url('index.html?cas=ted'));
   ok(!(await page.isVisible('.sim-bar')), 'S4 návrat ke skutečnému času');
+  const crashes = [];
+  page.on('pageerror', (e) => crashes.push(e.message));
+  for (const bad of ['"abc"', '{"x":1}', 'nejson']) {
+    await page.evaluate((v) => { localStorage.setItem('tranzistor:muj-program', v); localStorage.setItem('tranzistor:rezervace', v); }, bad);
+    await page.goto(url('muj-program.html'));
+    await page.goto(url('program/rodinna-dilna-svetelny-brouk.html'));
+  }
+  page.removeAllListeners('pageerror');
+  ok(!crashes.length, 'poškozená data v prohlížeči neshodí skript' + (crashes.length ? ': ' + crashes[0] : ''));
+  await page.evaluate(() => localStorage.clear());
 
   // S5
   await page.goto(url('hledani.html?q=tiskaren'));
   ok((await page.textContent('#vysledky')).includes('Orchestr Rozbitých Tiskáren') && await page.isVisible('a[href^="program/orchestr-rozbitych-tiskaren"]'), 'S5 „tiskaren“ najde orchestr i vystoupení');
   await page.goto(url('hledani.html?q=xyzneexistuje'));
   ok((await page.textContent('#vysledky')).includes('Nic jsme nenašli'), 'S5 prázdný výsledek má srozumitelnou zprávu');
+
+  // prázdný výsledek filtrů: karta se objeví jen tehdy, když nic neodpovídá
+  await page.goto(url('program.html?scena=v03&format=concert'));
+  ok(await page.isVisible('#prazdny-program') && /Zobrazeno 0 z 77/.test(await page.textContent('#pocet')), 'program bez výsledku ukáže kartu „Filtrům neodpovídá žádná položka“');
+  await page.goto(url('ucinkujici.html?jmeno=zzzz'));
+  ok(await page.isVisible('#prazdni-ucinkujici'), 'účinkující bez výsledku ukážou kartu „Nikdo neodpovídá zadání“');
 
   // účinkující: filtr a řazení
   await page.goto(url('ucinkujici.html?tema=t04&razeni=za'));
@@ -173,6 +243,37 @@ ok(new Set(titles).size === titles.length, 'každá stránka má jiný titulek')
   ok(!(await page.isVisible('#hlavni-menu')) && await page.isVisible('.tab-bar'), 'mobil: menu sbalené, spodní lišta viditelná');
   await page.click('.menu-toggle');
   ok(await page.isVisible('#hlavni-menu a[href="sceny.html"]') && (await page.getAttribute('.menu-toggle', 'aria-expanded')) === 'true', 'tlačítko Menu menu rozbalí');
+
+  // F7 rezervace místa na workshopu
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.goto(url('program/rodinna-dilna-svetelny-brouk.html'));
+  await page.click('#rezervace button[type="submit"]');
+  ok(await page.isVisible('#rez-chyba') && (await page.getAttribute('#rezervace input[name="jmeno"]', 'aria-invalid')) === 'true' &&
+    (await page.evaluate(() => document.activeElement.name)) === 'jmeno', 'F7 prázdné jméno: chyba u pole, aria-invalid, fokus v poli');
+  await page.fill('#rezervace input[name="jmeno"]', 'Jana Nováková');
+  await page.selectOption('#rezervace select[name="pocet"]', '3');
+  await page.click('#rezervace button[type="submit"]');
+  ok(!(await page.isVisible('#rezervace form')) && (await page.textContent('.reservation__done')).includes('3 místa') &&
+    (await page.textContent('.reservation__done')).includes('9:50'), 'F7 rezervace potvrzena: 3 místa, přijít do 9:50, formulář skrytý');
+  ok((await page.getAttribute('.detail-head .save', 'aria-pressed')) === 'true', 'F7 rezervovaná dílna je i v Mém programu');
+  await page.goto(url('muj-program.html'));
+  ok((await page.textContent('.event-card__reservation')).includes('3 místa na jméno Jana Nováková'), 'F7 Můj program ukazuje rezervaci');
+  await page.click('.event-card button[data-save="e057"]');
+  ok((await page.evaluate(() => localStorage.getItem('tranzistor:rezervace'))) === '{}' && (await page.textContent('#toast')).includes('rezervace zrušena'),
+    'F7 odebrání z Mého programu zruší rezervaci a řekne to');
+  await page.click('#toast .toast__undo');
+  ok(await page.isVisible('.event-card__reservation'), 'F7 Vrátit obnoví položku i rezervaci');
+  await page.click('#smazat-vse');
+  ok(!(await page.isVisible('.event-card')) && await page.isVisible('#toast .toast__undo'), 'Odebrat vše bez dialogu, s možností Vrátit');
+  await page.click('#toast .toast__undo');
+  ok(await page.isVisible('.event-card__reservation'), 'Vrátit po Odebrat vše obnoví program i rezervace');
+  await page.goto(url('program/rodinna-dilna-svetelny-brouk.html'));
+  await page.click('[data-cancel-reservation]');
+  ok(await page.isVisible('#rezervace form') && (await page.inputValue('#rezervace input[name="jmeno"]')) === 'Jana Nováková', 'F7 zrušení rezervace vrátí vyplněný formulář');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(url('program/rodinna-dilna-svetelny-brouk.html?cas=2027-06-06T09:55'));
+  ok(await page.isVisible('.reservation__closed') && !(await page.isVisible('#rezervace form')), 'F7 10 minut před začátkem je rezervace uzavřená');
+  await page.goto(url('index.html?cas=ted'));
 
   await browser.close();
   console.log(failures ? failures + ' FAILED' : 'ALL PASSED');

@@ -287,6 +287,8 @@ body { overflow-x: clip; }
 :root .event-card h4, :root .event-card h3 { font-size: 1.2rem; }
 :root .event-card__actions { justify-content: stretch; }
 :root .event-card__actions .save { width: 100%; }
+/* Atribut hidden platí vždy, i když komponenta nastavuje vlastní display (karta prázdného výsledku, formulář). */
+[hidden] { display: none !important; }
 :root {
   --navy: #0b0e17; --navy-2: #121726; --yellow: #2ef2a6; --bg: #090b12; --surface: #121624;
   --ink: #edf0f7; --muted: #9ea6c0; --line: #252c42; --link: #7ddcff; --focus: #2ef2a6;
@@ -615,6 +617,22 @@ html:has(body[data-page="venue"]), html:has(body[data-page="my"]), html:has(body
 html:has(body[data-page="program"]) { scroll-padding-top: 4rem; }
 }
 
+/* rezervace místa na workshopu: karta s formulářem ze společných pravidel filtrů */
+.reservation { padding: 1rem; margin: 1rem 0; display: grid; gap: 0.6rem; border: 1px solid color-mix(in srgb, var(--yellow) 45%, var(--line)); }
+.reservation h2 { margin: 0; }
+.reservation > p { margin: 0; color: var(--muted); }
+.reservation .filters { padding: 0; }
+.reservation .filters p { margin: 0; }
+html:not(.js) .reservation__form { display: none; }
+.field-error { color: var(--danger); font-weight: 600; }
+:root .filters input[aria-invalid="true"] { border-color: var(--danger); }
+.reservation__done { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 0.7rem; align-items: start; }
+.reservation__done p { margin: 0; }
+.reservation__done p:last-child { grid-column: 1 / -1; }
+.reservation__icon { color: var(--yellow); width: 1.6rem; height: 1.6rem; }
+.reservation__closed { margin: 0; font-weight: 600; }
+.event-card__reservation { display: flex; align-items: center; gap: 0.35rem; margin: 0.2rem 0; color: var(--yellow); font-weight: 600; }
+
 /* ---------- Úvodní hero ---------- */
 .hero__circuit, .hero__word { display: none; }
 :root .hero__art { display: none; }
@@ -649,11 +667,6 @@ html:has(body[data-page="program"]) { scroll-padding-top: 4rem; }
 :root .faq-item[open] .faq-item__a { animation: tz-rise 0.3s var(--ease) both; }
 :root .hero__circuit .pulse { animation: tz-flow 7s linear infinite; }
 .badge.is-bumping { animation: tz-bump 0.5s var(--ease); }
-.person-list, .event-rows, .star-strip, .track-chips) > li:nth-child(2) { animation-delay: 0.04s; }
-.person-list, .event-rows, .star-strip, .track-chips) > li:nth-child(3) { animation-delay: 0.08s; }
-.person-list, .event-rows, .star-strip, .track-chips) > li:nth-child(4) { animation-delay: 0.12s; }
-.person-list, .event-rows, .star-strip, .track-chips) > li:nth-child(5) { animation-delay: 0.16s; }
-.person-list, .event-rows, .star-strip, .track-chips) > li:nth-child(n+6) { animation-delay: 0.2s; }
 }
 
 /* ---------- Širší displeje ---------- */

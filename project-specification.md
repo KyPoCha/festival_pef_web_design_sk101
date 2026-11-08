@@ -4,8 +4,8 @@
 | ------------------- | ------------------------------- |
 | **Tým**             | sk101                           |
 | **Členové**         | Kyrylo Polishchuk, Daniel Šimůnek, Ngoc Tuan Nguyen, David Anderle |
-| **Verze dokumentu** | 1.2 (iterace 3, změny v kapitole 8) |
-| **Datová základna** | `data.json`, verze 1.1.1        |
+| **Verze dokumentu** | 1.3 (iterace 4, změny v kapitole 8) |
+| **Datová základna** | `data.json`, verze 1.1.2        |
 
 Festival, všichni účinkující i program jsou fiktivní. Texty v této specifikaci a v datové základně byly vygenerovány AI, za výsledek odpovídá tým (viz kapitola 7).
 
@@ -61,6 +61,7 @@ Web je hlavním informačním zdrojem festivalu před akcí i během ní. Progra
 | Filtrovat program podle dne, scény, tématu, formátu, úrovně, jazyka a vhodnosti pro rodiny | Program                                                                                                           |
 | Uložit položku programu do osobního plánu a zase ji odebrat                                | Program, detail položky, detail účinkujícího                                                                      |
 | Zkontrolovat osobní plán a vyřešit časové kolize                                           | Můj program                                                                                                       |
+| Rezervovat místo na workshopu a případně rezervaci zrušit                                  | detail workshopu, Můj program                                                                                     |
 | Vyhledat účinkujícího, položku programu nebo scénu podle části názvu                       | vyhledávací pole v záhlaví, stránka výsledků                                                                      |
 | Zobrazit detail účinkujícího včetně všech jeho vystoupení                                  | Účinkující                                                                                                        |
 | Zjistit, co na které scéně právě běží                                                      | Úvod, Scény                                                                                                       |
@@ -166,7 +167,8 @@ Podrobný návrh bude součástí druhého výstupu. Ze scénářů v kapitole 5
 2. Můj program s detekcí časových kolizí (uložení v prohlížeči),
 3. vyhledávání bez ohledu na diakritiku a velikost písmen,
 4. kontextový blok „Právě teď / Nejbližší program“ podle aktuálního času,
-5. filtrování a řazení seznamu účinkujících.
+5. filtrování a řazení seznamu účinkujících,
+6. rezervace místa na workshopu přímo z detailu workshopu (jméno a počet míst, nejvýše 4 na jedno jméno); rezervace se zobrazí v Mém programu a lze ji zrušit, uzavírá se 10 minut před začátkem.
 
 ---
 
@@ -307,4 +309,7 @@ Vazby jsou jednoznačné a jsou strojově kontrolovány skriptem:
 | 1.1 | Na mobilu je pět hlavních sekcí ve spodní liště (kapitola 4.2). | Sekce jsou v dosahu palce. | Hlasování týmu o vzhledu (iterace 2). |
 | 1.2 | Detailní stránky mají vlastní soubory s čitelnou adresou (`program/<slug>.html`, `ucinkujici/<slug>.html`, `sceny/<slug>.html`) místo jedné šablony s parametrem `?id=` (kapitola 4.1). | Obsah je přímo v HTML: stránku přečte vyhledávač i nástroj umělé inteligence a zobrazí se i bez JavaScriptu; adresa je čitelná a dá se sdílet. | Zadání iterace 3 a požadavek na SEO a AEO. |
 
-Rozsah dat, identifikátory, program, scénáře ani obsah stránek se nezměnily.
+| 1.3 (data 1.1.2) | Přidána rezervace místa na workshopu (kapitola 4.5, bod 6, a důležité akce v kapitole 2). | Detail workshopu vyzýval k rezervaci na webu, ale web ji neuměl; recenzent by to označil jako nefunkční slib. | Kontrola webu před předáním k cross-review (iterace 4), rozhodnutí týmu. |
+| 1.3 (data 1.1.2) | V popisu rodinné dílny (e057) věta „Jedna rezervace platí pro dvojici“ nahrazena větou „Rezervujte místo pro dítě i pro doprovod.“ | Rezervace se u všech workshopů počítá na osoby; původní věta by s formulářem byla v rozporu. | Kontrola obsahu při implementaci rezervace (iterace 4). |
+
+Rozsah dat, identifikátory, program a scénáře se nezměnily.

@@ -139,6 +139,7 @@ def footer(pg):
   <div class="container footer-grid">
     <div class="footer-block">
       <h2 class="h-small">Tranzistor 2027</h2>
+      <p>{h(F["fullName"])}</p>
       <p><time datetime="{F["startDate"]}">4.</time>–<time datetime="{F["endDate"]}">6. června 2027</time></p>
       <address>{h(loc["name"])}<br>{h(loc["streetAddress"])}<br>{h(loc["postalCode"])} {h(loc["city"])}<br>
         <a href="mailto:{F["organizer"]["email"]}">{F["organizer"]["email"]}</a></address>
@@ -246,6 +247,7 @@ def write_page(pg, *, key, title, description, main, crumbs=None, ld=None, og_ty
 
 
 PAGES = []
+RESERVATION_MAX = 4  # míst na jedno jméno při rezervaci workshopu
 NOSCRIPT = '<noscript><p class="notice">Tato část stránky potřebuje zapnutý JavaScript.</p></noscript>'
 
 
@@ -443,7 +445,7 @@ def build_event(e):
     parallel = [x for x in sorted_events(D["events"]) if x["id"] != e["id"] and x["start"] < e["end"] and e["start"] < x["end"]]
     lang = LA[e["language"]]["label"] if e["language"] else "Bez mluveného slova"
     capacity = f'{e["capacity"]} míst' if e["capacity"] else f'podle kapacity scény ({v["capacity"]})'
-    reservation = "Nutná – " + D["practical"]["workshopRegistration"] if e["registrationRequired"] else "Není potřeba"
+    reservation = 'Nutná – <a href="#rezervace">rezervace místa</a>' if e["registrationRequired"] else "Není potřeba"
     performers = "".join(performer_card(pg, PE[i], "h3") for i in e["performerIds"])
     main = f'''<article id="detail">
 <p><a class="back-link" href="{pg.url("program.html")}">← Zpět na program</a></p>
@@ -460,16 +462,17 @@ def build_event(e):
   <dt>Úroveň</dt><dd>{h(LV[e["level"]]["label"])}</dd>
   <dt>Jazyk</dt><dd>{h(lang)}</dd>
   <dt>Kapacita</dt><dd>{h(capacity)}</dd>
-  <dt>Rezervace</dt><dd>{h(reservation)}</dd></dl>
+  <dt>Rezervace</dt><dd>{reservation}</dd></dl>
+{reservation_form(e) if e["registrationRequired"] else ""}
 <section aria-labelledby="kdo"><h2 id="kdo">{"Účinkující" if len(e["performerIds"]) > 1 else "Účinkuje"}</h2><ul class="grid grid--2">{performers}</ul></section>
-<section aria-labelledby="soubezne"><h2 id="soubezne">Současně na jiných scénách</h2>
-{('<ol class="event-rows">' + "".join(event_row(pg, x) for x in parallel) + "</ol>") if parallel else "<p>V tomto čase neběží nic dalšího.</p>"}</section>
+<aside aria-labelledby="soubezne"><h2 id="soubezne">Současně na jiných scénách</h2>
+{('<ol class="event-rows">' + "".join(event_row(pg, x) for x in parallel) + "</ol>") if parallel else "<p>V tomto čase neběží nic dalšího.</p>"}</aside>
 </article>'''
     kind = {"concert": "MusicEvent", "livecoding": "MusicEvent", "workshop": "EducationEvent", "talk": "EducationEvent",
             "keynote": "EducationEvent", "panel": "EducationEvent", "tournament": "SportsEvent"}.get(e["type"], "Event")
     ld = {"@type": kind, "name": e["title"], "description": e["description"], "startDate": e["start"], "endDate": e["end"],
           "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-          "location": {"@type": "Place", "name": f'{v["name"]} – {F["location"]["name"]}', "address": place_ld()["address"]},
+          "location": {"@type": "Place", "name": v["name"], "address": place_ld()["address"], "containedInPlace": {"@type": "Place", "name": F["location"]["name"]}},
           "performer": [performer_ld(PE[i]) for i in e["performerIds"]], "superEvent": festival_ref(), "url": SITE + pg.path}
     if e["language"]:
         ld["inLanguage"] = e["language"]
@@ -477,6 +480,22 @@ def build_event(e):
         ld["maximumAttendeeCapacity"] = e["capacity"]
     write_page(pg, key="event", title=f'{e["title"]} ({d["weekday"]} {hm(e["start"])}) – Tranzistor 2027', description=e["description"], main=main, og_type="article",
                crumbs=[("index.html", "Úvod"), ("program.html", "Program"), (None, e["title"])], ld=[ld])
+
+
+def reservation_form(e):
+    seats = "".join(f'<option value="{n}">{n} {"místo" if n == 1 else "místa"}</option>' for n in range(1, RESERVATION_MAX + 1))
+    return f'''<section class="card reservation" id="rezervace" data-event="{e["id"]}" aria-labelledby="rezervace-nadpis">
+  <h2 id="rezervace-nadpis">Rezervace místa</h2>
+  <p>{h(D["practical"]["workshopRegistration"])} Dílna má {e["capacity"]} míst, na jedno jméno lze rezervovat nejvýše {RESERVATION_MAX}.</p>
+  <form class="filters reservation__form" novalidate>
+    <label>Jméno a příjmení<input type="text" name="jmeno" autocomplete="name" required aria-describedby="rez-chyba"></label>
+    <p class="field-error" id="rez-chyba" hidden></p>
+    <label>Počet míst<select name="pocet">{seats}</select></label>
+    <p><button class="button" type="submit">Rezervovat místo</button></p>
+  </form>
+  <div class="reservation__state"></div>
+  {NOSCRIPT}
+</section>'''
 
 
 def build_performers():

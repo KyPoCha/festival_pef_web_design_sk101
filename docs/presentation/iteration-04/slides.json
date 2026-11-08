@@ -1,0 +1,160 @@
+{
+  "footer": "Tranzistor 2027 · tým sk101 · cvičení 5",
+  "speakers": [
+    "Kyrylo Polishchuk",
+    "Daniel Šimůnek",
+    "Ngoc Tuan Nguyen",
+    "David Anderle"
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tranzistor 2027",
+      "subtitle": "Web připravený k hodnocení",
+      "corner": ""
+    },
+    {
+      "layout": "content",
+      "speaker": 1,
+      "title": "Co předáváme k hodnocení",
+      "size": 19,
+      "items": [
+        "**Všechny hlavní části:** úvod, program, účinkující, scény, praktické informace, hledání, O festivalu",
+        "**157 stránek**, 77 položek programu, 67 účinkujících, 5 scén",
+        "**Všech pět scénářů** jde projít, z toho tři klíčové",
+        "**Sedm interaktivních funkcí**, nově rezervace místa na workshopu",
+        "Spuštění: otevřít web/index.html, bez serveru i internetu"
+      ]
+    },
+    {
+      "layout": "two",
+      "speaker": 1,
+      "title": "Co je nového od cvičení 4",
+      "size": 15,
+      "left": [
+        {
+          "h": "Nové"
+        },
+        "**Rezervace místa** na 10 workshopech",
+        "Souběžný program jako doplňující obsah (aside)",
+        "Strukturovaná data odpovídají textu stránky",
+        "Specifikace 1.3, data 1.1.2 – změny v kapitole 8"
+      ],
+      "right": [
+        {
+          "h": "Opravené chyby"
+        },
+        "Karta „nic nenalezeno“ byla vidět vždy",
+        "„Odebrat vše“ s dialogem místo Vrátit",
+        "Poškozená data v prohlížeči shodila skript",
+        "Na úvodu chyběl den u zítřejší položky",
+        "Prázdné řádky na Scénách po festivalu",
+        "Pět neplatných pravidel CSS (validátor W3C)"
+      ]
+    },
+    {
+      "layout": "shots",
+      "speaker": 2,
+      "title": "Rezervace místa na workshopu",
+      "images": [
+        "img/s-rez-chyba.png",
+        "img/s-rez-hotovo.png"
+      ],
+      "items": [
+        "Workshopy slibovaly rezervaci na webu – **teď ji web umí**",
+        "Jméno a **1 až 4 místa**",
+        "Chyba přímo u pole, i pro čtečku obrazovky",
+        "Potvrzení: do kdy přijít, než rezervace propadne",
+        "Uzavře se **10 minut před začátkem**"
+      ]
+    },
+    {
+      "layout": "shots",
+      "speaker": 2,
+      "title": "Rezervace v Mém programu",
+      "images": [
+        "img/s-rez-muj.png",
+        "img/s-rez-vratit.png"
+      ],
+      "items": [
+        "Rezervovaný workshop se **sám uloží** do Mého programu",
+        "Na kartě: počet míst a jméno",
+        "Odebrání zruší i rezervaci – **a řekne to**",
+        "Každé odebrání jde **vrátit**, i „Odebrat vše“"
+      ]
+    },
+    {
+      "layout": "shots",
+      "speaker": 3,
+      "title": "Od telefonu po monitor",
+      "images": [
+        "img/s-tablet.png",
+        "img/s-desktop.png"
+      ],
+      "items": [
+        "Testováno na **10 šířkách od 320 do 1920 px**",
+        "Telefon otočený na šířku",
+        "Žádné vodorovné posouvání na žádné šířce",
+        "Vlevo tablet 768 px, vpravo monitor 1440 px"
+      ]
+    },
+    {
+      "layout": "content",
+      "speaker": 3,
+      "title": "Jak jsme hledali chyby",
+      "size": 17,
+      "items": [
+        "**Skryté prvky:** test, že nic s atributem hidden není vidět – našel kartu „nic nenalezeno“",
+        "**Poškozená data:** test s rozbitým úložištěm prohlížeče – našel pád skriptu",
+        "**Čas:** úvod a scény před festivalem, v noci, během programu a po něm",
+        "**Strukturovaná data:** porovnání s textem všech 157 stránek – našlo rozdíl na 80 stránkách",
+        "Každá oprava má **test**, který na chybě selhal"
+      ]
+    },
+    {
+      "layout": "two",
+      "speaker": 4,
+      "title": "Co jsme testovali",
+      "size": 14,
+      "left": [
+        {
+          "h": "Automaticky"
+        },
+        "**Test webu:** 184 kontrol – stránky, scénáře S1–S5, rezervace",
+        "**Přístupnost:** WCAG 2.2 AA, klávesnice, 320 px – 52 kontrol",
+        "**Validátor W3C:** 157 stránek bez chyby i varování, CSS a SVG platné",
+        "**Rychlost** na pomalém telefonu: LCP 0,8–2,2 s"
+      ],
+      "right": [
+        {
+          "h": "Ještě nás čeká"
+        },
+        "Test se skutečnou čtečkou obrazovky",
+        "Vaše hodnocení – to je teď na vás"
+      ]
+    },
+    {
+      "layout": "two",
+      "speaker": 4,
+      "title": "Známé nedostatky a použití AI",
+      "size": 14,
+      "left": [
+        {
+          "h": "Známé nedostatky"
+        },
+        "Rezervace a Můj program jen v prohlížeči",
+        "Nákup vstupenek je jen odkaz",
+        "Účinkující mají abstraktní ilustrace",
+        "Bez JavaScriptu nefungují filtry a rezervace"
+      ],
+      "right": [
+        {
+          "h": "AI (Claude Code)"
+        },
+        "Rezervace, opravy, kontrolní skripty",
+        "Každá oprava ověřená testem",
+        "AI přehlédla chybu skryté karty v odevzdání na cvičení 4 – našli jsme ji až teď"
+      ]
+    }
+  ]
+}

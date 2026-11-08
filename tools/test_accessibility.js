@@ -15,7 +15,9 @@ const u = (p) => 'file://' + path.join(ROOT, p);
 const STATIC = fs.existsSync(path.join(ROOT, 'program'));
 const PAGES = ['index.html', 'program.html', STATIC ? 'program/sum-a-signal.html' : 'udalost.html?id=e052', 'ucinkujici.html',
   STATIC ? 'ucinkujici/kristyna-malatova.html' : 'ucinkujici-detail.html?id=p022', 'sceny.html', STATIC ? 'sceny/nabrezi.html' : 'scena.html?id=v05',
-  'muj-program.html', 'prakticke-informace.html', 'hledani.html?q=malatova', 'hledani.html?q=xyz', 'o-festivalu.html'];
+  'muj-program.html', 'prakticke-informace.html', 'hledani.html?q=malatova', 'hledani.html?q=xyz', 'o-festivalu.html']
+  .concat(STATIC ? ['program/rodinna-dilna-svetelny-brouk.html'] : []);
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const SAVED = JSON.stringify(['e039', 'e043']);
 let failures = 0;
 const report = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) failures++; };
@@ -30,8 +32,19 @@ const report = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!
       await p.evaluate((s) => localStorage.setItem('tranzistor:muj-program', s), SAVED);
       await p.goto(u(pg)); await p.waitForTimeout(150);
       await p.addScriptTag({ content: AXE });
-      const res = await p.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } })).violations);
-      report(!res.length, vp.n + ' ' + pg + ' – axe bez porušení' + (res.length ? ': ' + res.map((v) => v.id + ' (' + v.nodes.length + ')').join(', ') : ''));
+      const audit = async (label) => {
+        const res = await p.evaluate(async (tags) => (await axe.run(document, { runOnly: { type: 'tag', values: tags } })).violations, AXE_TAGS);
+        report(!res.length, vp.n + ' ' + label + ' – axe bez porušení' + (res.length ? ': ' + res.map((v) => v.id + ' (' + v.nodes.length + ')').join(', ') : ''));
+      };
+      await audit(pg);
+      if (pg.includes('svetelny-brouk')) { // stavy formuláře rezervace: chyba a potvrzení
+        await p.evaluate(() => localStorage.removeItem('tranzistor:rezervace'));
+        await p.click('#rezervace button[type="submit"]');
+        await audit(pg + ' (chyba ve formuláři)');
+        await p.fill('#rezervace input[name="jmeno"]', 'Jana Nováková');
+        await p.click('#rezervace button[type="submit"]');
+        await audit(pg + ' (rezervace potvrzena)');
+      }
       // klávesnice: každý zastavený prvek má viditelný fokus a není schovaný pod lištou
       if (['program.html', 'muj-program.html', 'prakticke-informace.html', 'index.html'].includes(pg)) {
         const bad = new Set();

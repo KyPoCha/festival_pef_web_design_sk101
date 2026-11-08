@@ -2,8 +2,9 @@
 """Zabalí soubory k odevzdání jedné iterace do archivu ZIP a archiv ověří.
 
 Použití:  python3 tools/package_submission.py 1
+          python3 tools/package_submission.py review   (web a specifikace pro tým, který web hodnotí)
 
-Výstup:   dist/sk101-iterace-01.zip, uvnitř jedna složka sk101-iterace-01/.
+Výstup:   dist/sk101-iterace-01.zip, uvnitř jedna složka sk101-iterace-01/ (u „review“ dist/sk101-pro-review.zip).
 Do archivu jdou odevzdávané soubory iterace a soubory prezentace (.odp, .pptx,
 .pdf) ze složky docs/presentation/iteration-0N/. Texty pro mluvčí se nebalí.
 Skript používá jen standardní knihovnu. Při chybě končí návratovým kódem 1.
@@ -25,6 +26,7 @@ DELIVERABLES = {
     3: ["web", "progress-03.md"],
     4: ["web", "project-specification.md", "progress-04.md"],
     5: ["review.md"],
+    "review": ["web", "project-specification.md"],
 }
 PRESENTATION_SUFFIXES = {".odp", ".pptx", ".ppt", ".pdf"}
 JUNK = {".DS_Store", "Thumbs.db"}
@@ -51,6 +53,8 @@ def collect(iteration):
             files.append((path, name))
         else:
             errors.append(f"chybí odevzdávaný soubor: {name}")
+    if iteration == "review":
+        return files
     slides = ROOT / "docs" / "presentation" / f"iteration-{iteration:02d}"
     found = [p for p in sorted(slides.glob("*")) if p.suffix.lower() in PRESENTATION_SUFFIXES] if slides.is_dir() else []
     if not found:
@@ -93,7 +97,7 @@ def preflight(iteration, files):
 
 
 def build(iteration, files):
-    folder = f"{TEAM}-iterace-{iteration:02d}"
+    folder = f"{TEAM}-pro-review" if iteration == "review" else f"{TEAM}-iterace-{iteration:02d}"
     target = ROOT / "dist" / f"{folder}.zip"
     target.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -125,9 +129,10 @@ def verify(target, folder, files):
 
 
 def main():
-    if len(sys.argv) != 2 or not sys.argv[1].isdigit() or int(sys.argv[1]) not in DELIVERABLES:
+    arg = sys.argv[1] if len(sys.argv) == 2 else ""
+    iteration = int(arg) if arg.isdigit() else arg
+    if iteration not in DELIVERABLES:
         raise SystemExit(__doc__)
-    iteration = int(sys.argv[1])
     files = collect(iteration)
     preflight(iteration, files)
     if not errors:

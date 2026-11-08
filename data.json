@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Tranzistor 2027 – datová základna",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "updated": "2026-11-08",
     "language": "cs",
     "timezone": "Europe/Prague",
@@ -30,6 +30,13 @@
         "date": "2026-11-08",
         "changes": [
           "Web, e-maily a odkaz na vstupenky festivalu přesunuty z domény .example na tranzistor-festival.cz, aby web nepůsobil jako ukázka."
+        ]
+      },
+      {
+        "version": "1.1.2",
+        "date": "2026-11-08",
+        "changes": [
+          "Popis rodinné dílny (e057): rezervace se počítá na osoby, ne na dvojice, stejně jako u ostatních workshopů."
         ]
       }
     ]
@@ -3175,7 +3182,7 @@
       ],
       "language": "cs",
       "level": "beginner",
-      "description": "Rodič a dítě společně postaví broučka, který se ve tmě rozsvítí. Bez pájení, vhodné pro děti od 6 let. Jedna rezervace platí pro dvojici.",
+      "description": "Rodič a dítě společně postaví broučka, který se ve tmě rozsvítí. Bez pájení, vhodné pro děti od 6 let. Rezervujte místo pro dítě i pro doprovod.",
       "tags": [
         "elektronika",
         "děti",
