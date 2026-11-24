@@ -19,7 +19,7 @@ Web má všechny hlavní části ze specifikace: úvod, program, účinkující,
 
 **Snímek 3 – Co je nového od cvičení 4**
 
-Nově umí web rezervovat místo na workshopu. A opravili jsme šest chyb, které jsme našli při kontrole před předáním. Například pod programem byla vždy vidět karta „nic nenalezeno“, i když výsledky existovaly. Změny ve specifikaci a v datech jsou zapsané v kapitole 8.
+Nově umí web rezervovat místo na workshopu, schéma areálu je klikací a filtry ukazují, kolik položek která volba najde, takže nevedou do prázdna. Při kontrole před předáním jsme našli a opravili několik chyb. Například pod programem byla vždy vidět karta „nic nenalezeno“, i když výsledky existovaly, a tlačítko na nákup vstupenek vedlo na neexistující adresu. Změny ve specifikaci a v datech jsou zapsané v kapitole 8.
 
 Jak rezervace funguje, ukáže Daniel Šimůnek.
 

@@ -21,15 +21,18 @@ function allHtml(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? allHtml(path.join(dir, d.name)) : d.name.endsWith('.html') ? [path.join(dir, d.name)] : []);
 }
 const files = allHtml(ROOT);
-let broken = [], missingMeta = [], badLd = [];
+let broken = [], missingMeta = [], badLd = [], badAnchor = [];
+const idsOf = (f) => new Set([...fs.readFileSync(f, 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 for (const file of files) {
   const html = fs.readFileSync(file, 'utf8');
   const rel = path.relative(ROOT, file);
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const target = m[1];
-    if (/^(https?:|mailto:|#|\?|data:)/.test(target)) continue;
-    const clean = target.split('#')[0].split('?')[0];
-    if (clean && !fs.existsSync(path.resolve(path.dirname(file), clean))) broken.push(rel + ' → ' + target);
+    if (/^(https?:|mailto:|\?|data:)/.test(target)) continue;
+    const clean = target.split('#')[0].split('?')[0], frag = target.split('#')[1];
+    const dest = clean ? path.resolve(path.dirname(file), clean) : file;
+    if (clean && !fs.existsSync(dest)) { broken.push(rel + ' → ' + target); continue; }
+    if (frag && dest.endsWith('.html') && !idsOf(dest).has(frag)) badAnchor.push(rel + ' → ' + target);
   }
   for (const need of ['<meta name="description"', '<link rel="canonical"', 'property="og:title"', 'property="og:image"', 'name="viewport"', '<html lang="cs">']) {
     if (!html.includes(need)) missingMeta.push(rel + ' bez ' + need);
@@ -40,6 +43,7 @@ for (const file of files) {
 }
 ok(files.length === 157, 'vygenerováno 157 stránek (' + files.length + ')');
 ok(!broken.length, 'všechny místní odkazy a obrázky existují' + (broken.length ? ': ' + broken.slice(0, 5).join(', ') : ''));
+ok(!badAnchor.length, 'každý odkaz na kotvu (#…) vede na existující id' + (badAnchor.length ? ': ' + [...new Set(badAnchor)].slice(0, 5).join(', ') : ''));
 ok(!missingMeta.length, 'každá stránka má popis, kanonickou adresu, Open Graph, viewport a jazyk' + (missingMeta.length ? ': ' + missingMeta.slice(0, 5).join(', ') : ''));
 ok(!badLd.length, 'strukturovaná data (JSON-LD) jsou platný JSON' + (badLd.length ? ': ' + badLd.slice(0, 5).join(', ') : ''));
 const titles = files.map((f) => (fs.readFileSync(f, 'utf8').match(/<title>([^<]+)<\/title>/) || [])[1]);
@@ -224,6 +228,23 @@ ok(new Set(titles).size === titles.length, 'každá stránka má jiný titulek')
   await page.goto(url('ucinkujici.html?jmeno=zzzz'));
   ok(await page.isVisible('#prazdni-ucinkujici'), 'účinkující bez výsledku ukážou kartu „Nikdo neodpovídá zadání“');
 
+  // filtry: počty u voleb a vypnuté volby, které by s ostatními filtry nic neukázaly
+  await page.goto(url('program.html?scena=v03'));
+  ok(/\(10\)/.test(await page.textContent('#filtry select[name="format"] option[value="workshop"]')) &&
+    await page.$eval('#filtry select[name="format"] option[value="concert"]', (o) => o.disabled), 'filtr Sandbox: Workshop (10), Koncert vypnutý – filtry nevedou k prázdnému výsledku');
+  await page.goto(url('ucinkujici.html?tema=t04'));
+  ok(await page.$eval('#filtry-ucinkujici select[name="typ"]', (s) => [...s.options].some((o) => o.disabled) && [...s.options].some((o) => /\(\d+\)$/.test(o.textContent))),
+    'filtr účinkujících ukazuje počty a vypíná typy bez výsledku');
+
+  // schéma areálu: scény jsou odkazy přesně nad svými obdélníky
+  await page.goto(url('sceny.html'));
+  ok((await page.$$('#mapa .area-map__spot')).length === 5, 'schéma areálu: 5 scén jako odkazy');
+  await page.click('#mapa .area-map__spot[href="sceny/sandbox.html"]');
+  ok(page.url().endsWith('sceny/sandbox.html') && (await page.getAttribute('#kde .area-map__spot.is-current', 'href')) === '../sceny/sandbox.html',
+    'klepnutí na Sandbox otevře scénu, kde je ve schématu zvýrazněná');
+  await page.goto(url('program/sum-a-signal.html'));
+  ok((await page.getAttribute('.detail-head__where a[href$="#kde"]', 'href')) === '../sceny/nabrezi.html#kde', 'detail položky má odkaz „na mapě“ ke své scéně');
+
   // účinkující: filtr a řazení
   await page.goto(url('ucinkujici.html?tema=t04&razeni=za'));
   const names = await page.$$eval('#vypis > li:not([hidden]) h2', (n) => n.map((x) => x.textContent));
@@ -243,6 +264,16 @@ ok(new Set(titles).size === titles.length, 'každá stránka má jiný titulek')
   ok(!(await page.isVisible('#hlavni-menu')) && await page.isVisible('.tab-bar'), 'mobil: menu sbalené, spodní lišta viditelná');
   await page.click('.menu-toggle');
   ok(await page.isVisible('#hlavni-menu a[href="sceny.html"]') && (await page.getAttribute('.menu-toggle', 'aria-expanded')) === 'true', 'tlačítko Menu menu rozbalí');
+
+  // odkazy, které zatím nikam nevedou: tlačítko ukáže zprávu místo chybové stránky
+  await page.goto(url('prakticke-informace.html'));
+  ok(!(await page.$('a[href*="tranzistor-festival.cz/vstupenky"]')), 'na webu není mrtvý odkaz na prodej vstupenek');
+  await page.click('[data-reveal="prodej-vstupenek"]');
+  ok(await page.isVisible('#prodej-vstupenek') && (await page.getAttribute('[data-reveal="prodej-vstupenek"]', 'aria-expanded')) === 'true',
+    '„Koupit vstupenky“ ukáže zprávu o prodeji na místě a nastaví aria-expanded');
+  ok((await page.$$('.site-footer [data-reveal="socialni-site"]')).length === 3, 'zápatí uvádí 3 sociální sítě (podle specifikace 4.2)');
+  await page.click('.site-footer [data-reveal="socialni-site"] >> nth=1');
+  ok(await page.isVisible('#socialni-site'), 'sociální síť v zápatí ukáže zprávu, že profily zatím nejsou spuštěné');
 
   // F7 rezervace místa na workshopu
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });

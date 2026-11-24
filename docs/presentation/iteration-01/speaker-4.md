@@ -20,7 +20,7 @@ Každá položka programu odkazuje identifikátorem na svůj den, scénu, téma 
 
 **Snímek 9 – Použití AI a ověření**
 
-Použili jsme Claude Code. AI navrhla koncept, cílové skupiny, architekturu a scénáře a vygenerovala texty v datech.
+Použili jsme jazykový model Claude Opus. AI navrhla koncept, cílové skupiny, architekturu a scénáře a vygenerovala texty v datech.
 
 Ověřovali jsme třemi způsoby. Kontrolní skript hlídá vazby a to, že se na scéně nic nepřekrývá a nikdo nevystupuje na dvou místech zároveň. Samotný skript jsme otestovali čtrnácti záměrně vloženými chybami a našel všechny. A ručně: _[doplnit – co jsme prověřili a co jsme našli]_.
 

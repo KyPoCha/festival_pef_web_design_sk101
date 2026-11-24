@@ -110,11 +110,11 @@ Test webu má 125 kontrol, test přístupnosti 45 kontrol; všechny prošly. Str
 
 | K čemu                                                                    | Nástroj                                            | Jak ověřeno                                                                             |
 | ------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Skript, který generuje stránky, metadata, JSON-LD, mapu webu a `llms.txt` | Claude Code                                        | Test všech 157 stránek, scénářů a přístupnosti (kapitola 5)                             |
-| Úprava stylů a skriptu z prototypu pro web                                | Claude Code                                        | Porovnání snímků po pixelech s prototypem, opakované testy                              |
-| Obrázek pro sdílení (1200 × 630 px) a ikona webu                          | Claude Code (vykresleno v prohlížeči z HTML a SVG) | Prohlédnut                                                                              |
-| Rešerše doporučení a trendů v UX                                          | Claude Code s vyhledáváním na webu                 | Ke každému bodu je odkaz na zdroj; tvrzení z jediného reklamního zdroje jsme nepřevzali |
-| Úprava specifikace a dokumentů                                            | Claude Code                                        | Přečteno týmem                                                                          |
+| Skript, který generuje stránky, metadata, JSON-LD, mapu webu a `llms.txt` | Claude Opus                                        | Test všech 157 stránek, scénářů a přístupnosti (kapitola 5)                             |
+| Úprava stylů a skriptu z prototypu pro web                                | Claude Opus                                        | Porovnání snímků po pixelech s prototypem, opakované testy                              |
+| Obrázek pro sdílení (1200 × 630 px) a ikona webu                          | Claude Opus (vykresleno v prohlížeči z HTML a SVG) | Prohlédnut                                                                              |
+| Rešerše doporučení a trendů v UX                                          | Claude Opus s vyhledáváním na webu                 | Ke každému bodu je odkaz na zdroj; tvrzení z jediného reklamního zdroje jsme nepřevzali |
+| Úprava specifikace a dokumentů                                            | Claude Opus                                        | Přečteno týmem                                                                          |
 
 **Chyby, které AI udělala a test odhalil:**
 

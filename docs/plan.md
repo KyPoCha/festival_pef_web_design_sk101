@@ -184,6 +184,7 @@ Every change to the specification or data after seminar 2 goes here, with the va
 | 2026-11-08 | `data.json` 1.1.0: images, area map, edition history, press contact, ticket link, tracks of three panellists | Spec promised these on pages; assignment requires AI images | Feedback after seminar 2 ("something is missing in data.json"), check of data against spec |
 | 2026-11-08 | Spec 1.1: data model rows and consistency rules updated, chapter 8 added | Follows the data change | Same |
 | 2026-11-08 | Mobile navigation moves to a bottom bar (spec 4.2 updated in 1.2) | Team vote on the design picker | Team vote |
+| 2026-11-24 | Data 1.1.3 (rules wording); ticket button and footer social links show a short note instead of dead links; "Můj program" everywhere; clickable area map | Pre-review audit and Kyrylo's decisions | Pre-review check (iteration 4) |
 | 2026-11-08 | Spec 1.3, data 1.1.2: F7 workshop reservation; e057 description counts places per person | Workshop pages promised an online reservation the site did not have | Pre-review check of the site (iteration 4), Kyrylo's decision |
 | 2026-11-08 | Spec 1.2: detail pages get their own files with readable URLs instead of `?id=` (spec 4.1); chapter 8 restored (it was missing from the iteration 2 commit although progress-02 and the slides refer to it) | Content in HTML for SEO/AEO and no-JS visitors | Iteration 3 assignment, decision D3 |
 

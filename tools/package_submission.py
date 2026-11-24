@@ -56,7 +56,8 @@ def collect(iteration):
     if iteration == "review":
         return files
     slides = ROOT / "docs" / "presentation" / f"iteration-{iteration:02d}"
-    found = [p for p in sorted(slides.glob("*")) if p.suffix.lower() in PRESENTATION_SUFFIXES] if slides.is_dir() else []
+    found = [p for p in sorted(slides.glob("*"))  # ~$… jsou zámkové soubory otevřené prezentace (PowerPoint, LibreOffice)
+             if p.suffix.lower() in PRESENTATION_SUFFIXES and not p.name.startswith(("~$", ".~lock"))] if slides.is_dir() else []
     if not found:
         warnings.append(f"ve složce {slides.relative_to(ROOT)} není žádný soubor prezentace")
     files += [(p, p.name) for p in found]

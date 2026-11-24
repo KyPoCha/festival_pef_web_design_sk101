@@ -16,7 +16,7 @@ Každá stránka má vlastní titulek, popis a kanonickou adresu a při sdílen�
 
 **Snímek 9 – Testy a použití AI**
 
-Generátor stránek, metadata a úpravu stylů vytvořila AI v Claude Code. Ověřovali jsme to testem v prohlížeči: 125 kontrol na všech 157 stránkách včetně scénářů a stavu bez JavaScriptu, a 45 kontrol přístupnosti podle WCAG 2.2 AA. Testy odhalily tři chyby AI: převod stylů změnil vzhled 24 stránek, dvě stránky měly stejný titulek a bez JavaScriptu byla vidět nefunkční tlačítka. Všechny jsme opravili.
+Generátor stránek, metadata a úpravu stylů vytvořila AI. Ověřovali jsme to testem v prohlížeči: 125 kontrol na všech 157 stránkách včetně scénářů a stavu bez JavaScriptu, a 45 kontrol přístupnosti podle WCAG 2.2 AA. Testy odhalily tři chyby AI: převod stylů změnil vzhled 24 stránek, dvě stránky měly stejný titulek a bez JavaScriptu byla vidět nefunkční tlačítka. Všechny jsme opravili.
 
 Děkujeme za pozornost.
 

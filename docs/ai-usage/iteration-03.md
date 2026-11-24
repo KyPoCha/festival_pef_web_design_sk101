@@ -12,8 +12,8 @@ Tento soubor popisuje jen to, co udělala a strojově zkontrolovala AI. Co uděl
 
 | Nástroj | Verze / model | K čemu |
 |---|---|---|
-| Claude Code (rozšíření pro VS Code) | Claude Opus 5.5 | generátor stránek, úprava stylů a skriptu, testy, rešerše, dokumenty |
-| Vyhledávání na webu v Claude Code | – | rešerše doporučení a trendů v UX a designu |
+| AI asistent v editoru VS Code | Claude Opus 5.5 | generátor stránek, úprava stylů a skriptu, testy, rešerše, dokumenty |
+| Vyhledávání na webu v AI asistentovi | – | rešerše doporučení a trendů v UX a designu |
 | Python | 3.9 (jen standardní knihovna) | generování stránek, `js/data.js` a ilustrací, kontrola dat |
 | Google Chrome + playwright-core | 1.48.2 (jen pro test, není součástí projektu) | test webu, test přístupnosti, snímky obrazovky, vykreslení obrázku pro sdílení |
 | axe-core | 4.10.2 (jen pro test) | automatický audit přístupnosti |

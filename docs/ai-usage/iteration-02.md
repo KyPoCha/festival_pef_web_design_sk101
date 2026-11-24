@@ -12,7 +12,7 @@ Tento soubor popisuje jen to, co udělala a strojově zkontrolovala AI. Co uděl
 
 | Nástroj | Verze / model | K čemu |
 |---|---|---|
-| Claude Code (rozšíření pro VS Code) | Claude Opus 5.5 | prototyp, oprava dat, ilustrace, stránka pro výběr vzhledu, testy, dokumenty |
+| AI asistent v editoru VS Code | Claude Opus 5.5 | prototyp, oprava dat, ilustrace, stránka pro výběr vzhledu, testy, dokumenty |
 | Python | 3.9 (jen standardní knihovna) | kontrola dat, odvození `js/data.js`, generování ilustrací, sestavení prezentace a stránky pro výběr |
 | Google Chrome + playwright-core | 1.48.2 (jen pro test, není součástí projektu) | automatický test prototypu, snímky obrazovky |
 | Microsoft PowerPoint | pro macOS | otevření prezentace a export do PDF kvůli kontrole |

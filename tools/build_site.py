@@ -12,6 +12,7 @@ js/data.js, images/ (ilustrace přes tools/generate_images.py), sitemap.xml, rob
 Ručně udržované zůstávají: css/style.css, js/app.js, fonts/, images/og/, images/favicon.svg.
 Používá jen standardní knihovnu Pythonu.
 """
+import hashlib
 import json
 import re
 import shutil
@@ -36,6 +37,14 @@ PT = {t["id"]: t for t in D["performerTypes"]}
 LV = {t["id"]: t for t in D["levels"]}
 LA = {t["id"]: t for t in D["languages"]}
 F = D["festival"]
+
+
+def version(path):
+    """Krátký otisk obsahu souboru do adresy (?v=…): prohlížeč po změně souboru nepoužije starou kopii z mezipaměti."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+
+
+ASSET_VERSION = {"css": version(WEB / "css" / "style.css"), "app": version(WEB / "js" / "app.js"), "data": version(ROOT / "data.json")}
 EVENTS_BY_PERFORMER = {}
 for _e in sorted(D["events"], key=lambda e: e["start"]):
     for _pid in _e["performerIds"]:
@@ -77,6 +86,11 @@ def date_cz(iso):
     return f'<time datetime="{iso[:10]}">{int(d)}. {int(m)}. {y}</time>'
 
 
+def num(n):
+    """Číslo s českým oddělovačem tisíců (nezlomitelná mezera): 2500 → 2 500."""
+    return f"{n:,}".replace(",", " ")
+
+
 # ---------------------------------------------------------------- adresy stránek
 def event_path(e): return f"program/{e['slug']}.html"
 def performer_path(p): return f"ucinkujici/{p['slug']}.html"
@@ -98,7 +112,7 @@ NAV = [("program.html", "Program", ("program", "event")), ("ucinkujici.html", "�
        ("o-festivalu.html", "O festivalu", ("about",))]
 TABS = [("index.html", "Úvod", "home", ("home",)), ("program.html", "Program", "program", ("program", "event")),
         ("ucinkujici.html", "Účinkující", "people", ("performers", "performer")), ("sceny.html", "Scény", "place", ("venues", "venue")),
-        ("muj-program.html", "Můj plán", "star", ("my",))]
+        ("muj-program.html", "Můj program", "star", ("my",))]
 
 
 def header(pg, key):
@@ -112,7 +126,7 @@ def header(pg, key):
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu">{icon("menu")}<span class="menu-toggle__text">Menu</span></button>
     <form class="search" action="{pg.url("hledani.html")}" method="get" role="search">
       <label for="hledat" class="visually-hidden">Hledat na webu</label>
-      <input id="hledat" name="q" type="search" placeholder="Hledat účinkující, program, scény…" autocomplete="off">
+      <input id="hledat" name="q" type="search" placeholder="Hledat účinkující, program, scény…" autocomplete="off" enterkeyhint="search">
       <button type="submit">{icon("search")}<span class="search__text">Hledat</span></button>
     </form>
   </div>
@@ -143,6 +157,9 @@ def footer(pg):
       <p><time datetime="{F["startDate"]}">4.</time>–<time datetime="{F["endDate"]}">6. června 2027</time></p>
       <address>{h(loc["name"])}<br>{h(loc["streetAddress"])}<br>{h(loc["postalCode"])} {h(loc["city"])}<br>
         <a href="mailto:{F["organizer"]["email"]}">{F["organizer"]["email"]}</a></address>
+      <h3 class="h-small">Sociální sítě</h3>
+      <ul class="social-links">{"".join(f'<li>{reveal_button(x["platform"], "socialni-site")}</li>' for x in F["social"])}</ul>
+      {reveal_note("socialni-site", SOCIAL_NOTE)}
     </div>
     <nav aria-labelledby="pata-odkazy">
       <h2 id="pata-odkazy" class="h-small">Rychlé odkazy</h2>
@@ -193,7 +210,16 @@ def performer_ld(p):
     return {"@type": kind, "name": p["name"], "url": SITE + performer_path(p)}
 
 
+def meta_description(text, limit=158):
+    """Popis pro vyhledávače: výsledky hledání zobrazí zhruba 155–160 znaků, delší text se zkrátí na celé slovo."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    return text[:limit - 1].rsplit(" ", 1)[0].rstrip(",.;:–-") + "…"
+
+
 def write_page(pg, *, key, title, description, main, crumbs=None, ld=None, og_type="website", main_class="container"):
+    description = meta_description(description)
     graph = list(ld or [])
     if crumbs:
         graph.append(breadcrumb_ld(pg, crumbs))
@@ -225,7 +251,7 @@ def write_page(pg, *, key, title, description, main, crumbs=None, ld=None, og_ty
 <meta property="og:image:alt" content="Tranzistor 2027 – festival technologií, her a digitální kultury, 4.–6. června 2027, Pražská tržnice">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{pg.url("images/favicon.svg")}" type="image/svg+xml">
-<link rel="stylesheet" href="{pg.url("css/style.css")}">
+<link rel="stylesheet" href="{pg.url("css/style.css")}?v={ASSET_VERSION["css"]}">
 {jsonld}</head>
 <body data-page="{key}" data-root="{pg.root}">
 {header(pg, key)}
@@ -235,8 +261,8 @@ def write_page(pg, *, key, title, description, main, crumbs=None, ld=None, og_ty
 {footer(pg)}
 {tab_bar(pg, key)}
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="{pg.url("js/data.js")}"></script>
-<script src="{pg.url("js/app.js")}"></script>
+<script src="{pg.url("js/data.js")}?v={ASSET_VERSION["data"]}"></script>
+<script src="{pg.url("js/app.js")}?v={ASSET_VERSION["app"]}"></script>
 </body>
 </html>
 '''
@@ -247,6 +273,19 @@ def write_page(pg, *, key, title, description, main, crumbs=None, ld=None, og_ty
 
 
 PAGES = []
+# Odkazy, které zatím nikam nevedou (prodej vstupenek, profily na sociálních sítích): tlačítko ukáže krátkou zprávu
+TICKET_NOTE = "Online prodej vstupenek zatím není spuštěný. Vstupenky koupíte i na místě u pokladny u hlavního vstupu."
+SOCIAL_NOTE = "Profily festivalu na sociálních sítích zatím nejsou spuštěné."
+
+
+def reveal_button(label, note_id, cls="button button--ghost button--small"):
+    return f'<button type="button" class="{cls}" data-reveal="{note_id}" aria-expanded="false" aria-controls="{note_id}">{h(label)}</button>'
+
+
+def reveal_note(note_id, text):
+    return f'<p id="{note_id}" class="reveal-note" hidden>{h(text)}</p>'
+
+
 RESERVATION_MAX = 4  # míst na jedno jméno při rezervaci workshopu
 NOSCRIPT = '<noscript><p class="notice">Tato část stránky potřebuje zapnutý JavaScript.</p></noscript>'
 
@@ -422,7 +461,7 @@ def build_program():
       <label>Formát<select name="format"><option value="">Všechny formáty</option>{opts(D["eventTypes"], "label")}</select></label>
       <label>Úroveň<select name="uroven"><option value="">Všechny úrovně</option>{opts(D["levels"], "label")}</select></label>
       <label>Jazyk<select name="jazyk"><option value="">Všechny jazyky</option>{langs}</select></label>
-      <label class="check"><input type="checkbox" name="rodiny" value="1"> Jen vhodné pro rodiny</label>
+      <label class="check"><input type="checkbox" name="rodiny" value="1"><span>Jen vhodné pro rodiny <span id="pocet-rodiny"></span></span></label>
       <p><button class="button button--ghost button--small" type="reset">Zrušit filtry</button></p>
     </form>
   </details>
@@ -444,7 +483,7 @@ def build_event(e):
     v, d = VE[e["venueId"]], DA[e["dayId"]]
     parallel = [x for x in sorted_events(D["events"]) if x["id"] != e["id"] and x["start"] < e["end"] and e["start"] < x["end"]]
     lang = LA[e["language"]]["label"] if e["language"] else "Bez mluveného slova"
-    capacity = f'{e["capacity"]} míst' if e["capacity"] else f'podle kapacity scény ({v["capacity"]})'
+    capacity = f'{e["capacity"]} míst' if e["capacity"] else f'podle kapacity scény ({num(v["capacity"])})'
     reservation = 'Nutná – <a href="#rezervace">rezervace místa</a>' if e["registrationRequired"] else "Není potřeba"
     performers = "".join(performer_card(pg, PE[i], "h3") for i in e["performerIds"])
     main = f'''<article id="detail">
@@ -452,7 +491,7 @@ def build_event(e):
 <header class="detail-head detail-head--{e["trackId"]}">{event_tags(e)}
   <h1>{h(e["title"])}</h1>
   <p class="detail-head__when">{icon("clock")}{h(d["label"])} · {t(e["start"])}–{t(e["end"])} <span class="detail-head__dur">({e["durationMinutes"]} min)</span></p>
-  <p class="detail-head__where">{icon("place")}<a href="{pg.url(venue_path(v))}">{h(v["name"])}</a> · {h(v["zone"])}</p>
+  <p class="detail-head__where">{icon("place")}<a href="{pg.url(venue_path(v))}">{h(v["name"])}</a> · {h(v["zone"])} · <a href="{pg.url(venue_path(v))}#kde">na mapě</a></p>
   <p class="detail-head__action">{save_button(e)}</p>
 </header>
 <p class="lead">{h(e["description"])}</p>
@@ -478,8 +517,25 @@ def build_event(e):
         ld["inLanguage"] = e["language"]
     if e["capacity"]:
         ld["maximumAttendeeCapacity"] = e["capacity"]
-    write_page(pg, key="event", title=f'{e["title"]} ({d["weekday"]} {hm(e["start"])}) – Tranzistor 2027', description=e["description"], main=main, og_type="article",
+    write_page(pg, key="event", title=f'{e["title"]} ({d["weekday"]} {hm(e["start"])}) – Tranzistor 2027', description=f'{d["label"]} {hm(e["start"])}, {v["name"]}: {e["description"]}', main=main, og_type="article",
                crumbs=[("index.html", "Úvod"), ("program.html", "Program"), (None, e["title"])], ld=[ld])
+
+
+def area_map(pg, current=None):
+    """Schéma areálu s odkazy na scény: průhledné odkazy leží přesně nad obdélníky scén, které kreslí
+    generate_images.py (230 × 110 px na plátně 800 × 560 px, střed v mapPosition)."""
+    spots = []
+    for v in D["venues"]:
+        here = current is not None and v["id"] == current["id"]
+        mark = ' aria-current="page"' if here else ""
+        spots.append(f'<li><a class="area-map__spot{" is-current" if here else ""}" href="{pg.url(venue_path(v))}"'
+                     f' style="--x: {v["mapPosition"]["x"]}%; --y: {v["mapPosition"]["y"]}%"{mark}>'
+                     f'<span class="visually-hidden">{h(v["name"])} – {h(v["zone"])}{" (tato scéna)" if here else ""}</span></a></li>')
+    return (f'<figure class="area-map"><div class="area-map__canvas">'
+            f'<img class="map" src="{pg.url(F["areaMap"]["src"])}" alt="{h(F["areaMap"]["alt"])}" width="800" height="560">'
+            f'<ul class="area-map__spots" aria-label="Scény ve schématu">{"".join(spots)}</ul></div>'
+            f'<figcaption>{"Tato scéna je ve schématu zvýrazněná. " if current else ""}Klepnutím na scénu ve schématu otevřete její stránku. '
+            f'Hlavní vstup a tramvajová zastávka jsou na severovýchodě areálu.</figcaption></figure>')
 
 
 def reservation_form(e):
@@ -546,20 +602,19 @@ def build_performer(p):
 def build_venues():
     pg = Page("sceny.html")
     cards = "".join(f'''<li class="card venue-card"><img src="{v["image"]["src"]}" alt="" width="800" height="450" loading="lazy">
-  <h2><a href="{venue_path(v)}">{h(v["name"])}</a></h2><p>{h(v["kind"])} · {h(v["zone"])} · kapacita {v["capacity"]}</p>
+  <h2><a href="{venue_path(v)}">{h(v["name"])}</a></h2><p>{h(v["kind"])} · {h(v["zone"])} · kapacita {num(v["capacity"])}</p>
   <p>{h(", ".join(v["focus"]))}</p><p data-now-venue="{v["id"]}"></p></li>''' for v in D["venues"])
     main = f'''<h1>Scény a areál</h1>
 <p class="lead">Pět scén v jednom areálu – čtyři kryté a jedna venkovní u Vltavy.</p>
-<section aria-labelledby="mapa-nadpis">
+<section id="mapa" aria-labelledby="mapa-nadpis">
   <h2 id="mapa-nadpis">Schéma areálu</h2>
-  <img class="map" src="{F["areaMap"]["src"]}" alt="{h(F["areaMap"]["alt"])}" width="800" height="560">
-  <p>Hlavní vstup a tramvajová zastávka jsou na severovýchodě areálu. Textový popis scén najdete níže.</p>
+  {area_map(pg)}
 </section>
 <ul class="grid grid--3 section">{cards}</ul>'''
     write_page(pg, key="venues", title="Scény a areál – Tranzistor 2027",
                description="Pět scén festivalu Tranzistor 2027 v Pražské tržnici: schéma areálu, kapacity, zaměření a co právě běží.",
                main=main, crumbs=[("index.html", "Úvod"), (None, "Scény")],
-               ld=[{**place_ld(), "@type": "Place", "hasMap": SITE + "sceny.html#mapa-nadpis",
+               ld=[{**place_ld(), "@type": "Place", "hasMap": SITE + "sceny.html#mapa",
                     "containsPlace": [{"@type": "EventVenue", "name": v["name"], "url": SITE + venue_path(v)} for v in D["venues"]]}])
 
 
@@ -571,8 +626,10 @@ def build_venue(v):
 <h1>{h(v["name"])}</h1><p class="lead">{h(v["kind"])} · {h(v["zone"])}</p>
 <img class="venue-hero" src="{pg.url(v["image"]["src"])}" alt="{h(v["image"]["alt"])}" width="800" height="450">
 <p>{h(v["description"])}</p>
-<dl class="meta-list"><dt>Kapacita</dt><dd>{v["capacity"]} osob</dd><dt>Prostor</dt><dd>{"krytý" if v["indoor"] else "venkovní"}</dd>
+<dl class="meta-list"><dt>Kapacita</dt><dd>{num(v["capacity"])} osob</dd><dt>Prostor</dt><dd>{"krytý" if v["indoor"] else "venkovní"}</dd>
   <dt>Zaměření</dt><dd>{h(", ".join(v["focus"]))}</dd><dt>Vybavení</dt><dd>{h(", ".join(v["facilities"]))}</dd></dl>
+<section id="kde" aria-labelledby="kde-nadpis"><h2 id="kde-nadpis">Kde v areálu</h2>{area_map(pg, current=v)}
+  <p><a href="{pg.url("sceny.html")}#mapa">Všechny scény a schéma areálu</a></p></section>
 <section aria-labelledby="pristupnost"><h2 id="pristupnost">Přístupnost</h2>{icon_list([
         ("accessible", "Bezbariérový přístup", "Ano" if acc["wheelchair"] else "Ne"),
         ("info", "Indukční smyčka", "Ano" if acc["hearingLoop"] else "Ne"),
@@ -617,9 +674,10 @@ def build_practical():
   <thead><tr><th scope="col">Vstupenka</th><th scope="col">Cena</th><th scope="col">Platí</th><th scope="col">Popis</th></tr></thead>
   <tbody>{"".join(rows)}</tbody></table></div>
   <p>{h(P["workshopRegistration"])}</p>
-  <p><a class="button button--accent" href="{F["ticketShopUrl"]}">Koupit vstupenky</a></p></section>
+  <div class="reveal">{reveal_button("Koupit vstupenky", "prodej-vstupenek", "button button--accent")}{reveal_note("prodej-vstupenek", TICKET_NOTE)}</div></section>
 <section id="doprava" aria-labelledby="h-doprava"><h2 id="h-doprava">Doprava</h2>
   <address>{h(loc["name"])}<br>{h(loc["streetAddress"])}<br>{h(loc["postalCode"])} {h(loc["city"])}</address>
+  <p>Kde je hlavní vstup a jednotlivé scény, ukazuje <a href="sceny.html#mapa">schéma areálu</a>.</p>
   {icon_list([({"Kolo": "bike", "Auto": "car"}.get(x["mode"], "train"), x["mode"], x["description"]) for x in P["transport"]])}</section>
 <section id="pristupnost" aria-labelledby="h-pristupnost"><h2 id="h-pristupnost">Přístupnost</h2>
   {icon_list([("accessible", "", a) for a in P["accessibility"]])}
@@ -644,10 +702,10 @@ def build_search():
 def build_about():
     pg = Page("o-festivalu.html")
     rows = "".join(f'<tr><th scope="row">{x["edition"]}. ročník ({x["year"]})</th><td data-label="Termín">{date_cz(x["startDate"])} – {date_cz(x["endDate"])}</td>'
-                   f'<td data-label="Návštěvnost">{x["attendance"]:,}</td><td data-label="Scény">{x["venueCount"]}</td><td class="data-table__wide">{h(x["summary"])}</td></tr>'.replace(",", " ")
+                   f'<td data-label="Návštěvnost">{num(x["attendance"])}</td><td data-label="Scény">{x["venueCount"]}</td><td class="data-table__wide">{h(x["summary"])}</td></tr>'
                    for x in F["history"])
     rows += (f'<tr><th scope="row">{F["edition"]}. ročník ({F["year"]})</th><td data-label="Termín">{date_cz(F["startDate"])} – {date_cz(F["endDate"])}</td>'
-             f'<td data-label="Návštěvnost">očekáváme {F["expectedAttendance"]:,}</td><td data-label="Scény">{len(D["venues"])}</td><td class="data-table__wide">Letošní ročník.</td></tr>').replace(",", " ")
+             f'<td data-label="Návštěvnost">očekáváme {num(F["expectedAttendance"])}</td><td data-label="Scény">{len(D["venues"])}</td><td class="data-table__wide">Letošní ročník.</td></tr>')
     org = F["organizer"]
     main = f'''<h1>O festivalu</h1>
 <p class="lead">{h(F["description"])}</p><p>{h(F["character"])}</p>

@@ -12,7 +12,7 @@ Tento soubor popisuje jen to, co udělala a strojově zkontrolovala AI. Co uděl
 
 | Nástroj | Verze / model | K čemu |
 |---|---|---|
-| Claude Code (rozšíření pro VS Code) | Claude Opus 5.5 | návrh konceptu, texty, data, kontrolní skript, plán projektu |
+| AI asistent v editoru VS Code | Claude Opus 5.5 | návrh konceptu, texty, data, kontrolní skript, plán projektu |
 | Python | 3.10 (jen standardní knihovna) | kontrola konzistence dat, sestavení prezentace |
 | Microsoft PowerPoint | pro macOS | otevření vygenerované prezentace a export do PDF kvůli vizuální kontrole |
 

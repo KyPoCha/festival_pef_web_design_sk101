@@ -121,11 +121,11 @@ Test scénářů a vzhledu má 190 kontrol, test přístupnosti 45 kontrol; vše
 
 | K čemu | Nástroj | Jak ověřeno |
 |---|---|---|
-| Prototyp (HTML, CSS, JavaScript) | Claude Code | Automatický test v prohlížeči (kapitola 6) a prohlédnutí snímků obrazovky na mobilu i desktopu |
-| Ilustrace (SVG) a schéma areálu | Claude Code, vlastní skript, který ilustrace kreslí z dat | Kontrolní skript ověřuje existenci souborů; vzhled prohlédnut na snímcích |
-| Doplnění datové základny | Claude Code | Rozšířený kontrolní skript: 83 chyb na staré verzi, 0 na nové |
-| Stránka pro výběr variant | Claude Code | Otevřena na šířce telefonu i desktopu, výběr varianty vyzkoušen, uložený hlas přečten zpět ze sdíleného úložiště |
-| Úprava vzhledu podle hlasování | Claude Code | Výpočet kontrastu, opakovaný test v prohlížeči, prohlédnutí snímků obrazovky |
+| Prototyp (HTML, CSS, JavaScript) | Claude Opus | Automatický test v prohlížeči (kapitola 6) a prohlédnutí snímků obrazovky na mobilu i desktopu |
+| Ilustrace (SVG) a schéma areálu | Claude Opus, vlastní skript, který ilustrace kreslí z dat | Kontrolní skript ověřuje existenci souborů; vzhled prohlédnut na snímcích |
+| Doplnění datové základny | Claude Opus | Rozšířený kontrolní skript: 83 chyb na staré verzi, 0 na nové |
+| Stránka pro výběr variant | Claude Opus | Otevřena na šířce telefonu i desktopu, výběr varianty vyzkoušen, uložený hlas přečten zpět ze sdíleného úložiště |
+| Úprava vzhledu podle hlasování | Claude Opus | Výpočet kontrastu, opakovaný test v prohlížeči, prohlédnutí snímků obrazovky |
 
 **Chyby, které AI udělala a test odhalil:** záhlaví na telefonu přetékalo o 67 px (logo, „Můj program“ a Menu se nevešly vedle sebe); ve variantě Kyber ztratily štítky témat barvu; v kompaktní kartě bylo tlačítko uložit příliš široké. Vše bylo opraveno a test zopakován.
 

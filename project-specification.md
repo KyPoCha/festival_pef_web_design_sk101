@@ -5,7 +5,7 @@
 | **Tým**             | sk101                           |
 | **Členové**         | Kyrylo Polishchuk, Daniel Šimůnek, Ngoc Tuan Nguyen, David Anderle |
 | **Verze dokumentu** | 1.3 (iterace 4, změny v kapitole 8) |
-| **Datová základna** | `data.json`, verze 1.1.2        |
+| **Datová základna** | `data.json`, verze 1.1.3        |
 
 Festival, všichni účinkující i program jsou fiktivní. Texty v této specifikaci a v datové základně byly vygenerovány AI, za výsledek odpovídá tým (viz kapitola 7).
 
@@ -288,9 +288,9 @@ Vazby jsou jednoznačné a jsou strojově kontrolovány skriptem:
 
 | K čemu byla AI použita                                                                            | Nástroj                   | Jak byl výstup ověřen                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Návrh konceptu festivalu, scén a témat                                                            | Claude Code (Claude Opus) | Ruční kontrola týmem proti zadání – viz níže.                                                                                                                    |
-| Návrh cílových skupin, informační architektury a scénářů                                          | Claude Code (Claude Opus) | Strojově: všech 25 identifikátorů a všechny počty uvedené ve scénářích byly skriptem porovnány s `data.json` a souhlasí. Ruční průchod scénářů týmem – viz níže. |
-| Vygenerování obsahu `data.json` (jména, medailonky, názvy a popisy programu, praktické informace) | Claude Code (Claude Opus) | Strojově skriptem (0 chyb). Skript sám byl ověřen 14 záměrně vloženými chybami a všechny odhalil. Ruční kontrola textů týmem – viz níže.                         |
+| Návrh konceptu festivalu, scén a témat                                                            | Claude Opus | Ruční kontrola týmem proti zadání – viz níže.                                                                                                                    |
+| Návrh cílových skupin, informační architektury a scénářů                                          | Claude Opus | Strojově: všech 25 identifikátorů a všechny počty uvedené ve scénářích byly skriptem porovnány s `data.json` a souhlasí. Ruční průchod scénářů týmem – viz níže. |
+| Vygenerování obsahu `data.json` (jména, medailonky, názvy a popisy programu, praktické informace) | Claude Opus | Strojově skriptem (0 chyb). Skript sám byl ověřen 14 záměrně vloženými chybami a všechny odhalil. Ruční kontrola textů týmem – viz níže.                         |
 
 **Zjištěné limity AI:** AI neumí zaručit, že vymyšlené jméno nenosí skutečný člověk, a údaje o reálném místě uvádí z paměti bez ověření. Časovou konzistenci programu AI navrhla správně, spolehnout se na to ale nedá, proto ji kontroluje skript, ne další dotaz na AI.
 
@@ -311,5 +311,6 @@ Vazby jsou jednoznačné a jsou strojově kontrolovány skriptem:
 
 | 1.3 (data 1.1.2) | Přidána rezervace místa na workshopu (kapitola 4.5, bod 6, a důležité akce v kapitole 2). | Detail workshopu vyzýval k rezervaci na webu, ale web ji neuměl; recenzent by to označil jako nefunkční slib. | Kontrola webu před předáním k cross-review (iterace 4), rozhodnutí týmu. |
 | 1.3 (data 1.1.2) | V popisu rodinné dílny (e057) věta „Jedna rezervace platí pro dvojici“ nahrazena větou „Rezervujte místo pro dítě i pro doprovod.“ | Rezervace se u všech workshopů počítá na osoby; původní věta by s formulářem byla v rozporu. | Kontrola obsahu při implementaci rezervace (iterace 4). |
+| 1.3 (data 1.1.3) | Jazyková oprava v pravidlech areálu: „z ohledu na noční klid“ → „s ohledem na noční klid“. | Gramatická chyba v textu na webu. | Kontrola webu před cross-review (iterace 4). |
 
 Rozsah dat, identifikátory, program a scénáře se nezměnily.

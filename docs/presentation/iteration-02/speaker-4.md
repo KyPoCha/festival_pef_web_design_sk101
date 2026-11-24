@@ -17,7 +17,7 @@ Prototyp má šest interaktivních funkcí a každá řeší konkrétní potřeb
 
 **Snímek 9 – Použití AI a ověření**
 
-Prototyp, ilustrace i doplnění dat vytvořila AI v Claude Code. Ověřovali jsme to automatickým testem v prohlížeči: 190 kontrol na mobilu i desktopu včetně všech scénářů. Test odhalil například, že záhlaví na telefonu přetékalo; to jsme opravili. Data hlídá kontrolní skript. Ručně jsme web zkontrolovali nástrojem WAVE, který dal hodnocení deset z deseti, a prošli jsme ho na vlastních telefonech.
+Prototyp, ilustrace i doplnění dat vytvořila AI. Ověřovali jsme to automatickým testem v prohlížeči: 190 kontrol na mobilu i desktopu včetně všech scénářů. Test odhalil například, že záhlaví na telefonu přetékalo; to jsme opravili. Data hlídá kontrolní skript. Ručně jsme web zkontrolovali nástrojem WAVE, který dal hodnocení deset z deseti, a prošli jsme ho na vlastních telefonech.
 
 Děkujeme za pozornost.
 
