@@ -84,7 +84,7 @@ Návrh závažnosti: **kritický** – brání dokončit klíčový scénář; *
 - **Zdůvodnění:** po „Zaplatit“ web píše „Zaplaceno. Vstupenky jsou na cestě. Do 30 sekund dorazí na [e-mail] jako PDF.“ E-mail ale nikdy nepřijde a jediná zmínka o simulaci je drobný šedý text pod tlačítkem v souhrnu. Uživatel navíc zvolí „Platební karta“, ale kartu nikde nezadává a platba „projde“. Heuristika 2 (soulad se skutečností) a 1 (viditelnost stavu); u reálného návštěvníka podkopává důvěru.
 - **Návrh:** na potvrzení i v kroku platby jasně uvést, že platba a e-mail jsou ukázka; nebo neslibovat e-mail a vstupenky nabídnout jen v Mém diáři.
 
-![Souhrn nákupu: „Platba: Platební karta“ bez zadání karty](img/e-souhrn.png) ![Potvrzení slibuje e-mail do 30 sekund](img/e-potvrzeni.png)
+![Souhrn nákupu: „Platba: Platební karta“ bez zadání karty](review-img/e-souhrn.png) ![Potvrzení slibuje e-mail do 30 sekund](review-img/e-potvrzeni.png)
 
 ### N03 – „Stáhnout“ v press kitu nic nestáhne a hlásí špatnou zprávu (významný)
 
@@ -93,7 +93,7 @@ Návrh závažnosti: **kritický** – brání dokončit klíčový scénář; *
 - **Zdůvodnění:** všechna tři tlačítka ukážou „Simulace: PDF vstupenky se stahuje.“ – hláška mluví o vstupence, ne o tiskové zprávě, a nic se nestáhne. Specifikace slibuje novinářům (cílová skupina 3) „press centrum se stažitelnými materiály v plné kvalitě“. Heuristika 1 a 2.
 - **Návrh:** odkazovat na skutečné soubory (tisková zpráva jako PDF z dat, logo jako SVG – oba je možné přidat staticky), nebo aspoň správná hláška.
 
-![Hláška po „Stáhnout“ u ZIP fotografií](img/e-press.png)
+![Hláška po „Stáhnout“ u ZIP fotografií](review-img/e-press.png)
 
 ### N04 – Chybová hláška e-mailu není pro čtečku spojená s polem (významný)
 
@@ -102,7 +102,7 @@ Návrh závažnosti: **kritický** – brání dokončit klíčový scénář; *
 - **Zdůvodnění:** vizuálně je chyba jasná (červený text pod polem) a fokus se vrátí do pole, ale uživatel čtečky slyší jen název pole a neví, co je špatně. WCAG 3.3.1 (identifikace chyby) a 4.1.3 (stavové zprávy) z pohledu asistivních technologií. Automatický audit to neodhalí.
 - **Návrh:** `aria-invalid="true"` a `aria-describedby="mail-err"` na pole, případně `role="alert"` na hlášku.
 
-![Chyba je vidět, ale čtečka ji nepřečte](img/e-mail-chyba.png)
+![Chyba je vidět, ale čtečka ji nepřečte](review-img/e-mail-chyba.png)
 
 ### N05 – Funkce slíbené ve specifikaci chybí (významný)
 
@@ -136,7 +136,7 @@ Návrh závažnosti: **kritický** – brání dokončit klíčový scénář; *
 - **Zdůvodnění:** uživatel po změně filtru nevidí, co se stalo. Heuristika 1 (viditelnost stavu systému).
 - **Návrh:** počet výsledků nad filtry nebo tlačítko „Zobrazit X výsledků“, které panel sbalí.
 
-![Po filtrování je vidět jen panel filtrů](img/p-prazdno2.png)
+![Po filtrování je vidět jen panel filtrů](review-img/p-prazdno2.png)
 
 ### N09 – V Mém diáři je 41 % textu menší než 12 px (drobný)
 
@@ -145,7 +145,7 @@ Návrh závažnosti: **kritický** – brání dokončit klíčový scénář; *
 - **Zdůvodnění:** diář se podle specifikace používá na telefonu v potemnělém sále; drobné písmo zhoršuje čitelnost. Lighthouse kvůli tomu snižuje i hodnocení stránky.
 - **Návrh:** nejmenší písmo 12–13 px.
 
-![Můj diář s varováním o přesunu](img/p-diar.png)
+![Můj diář s varováním o přesunu](review-img/p-diar.png)
 
 ### N10 – Fokus klávesnice v časové ose zajede pod sloupec sálů (drobný)
 
@@ -154,7 +154,7 @@ Návrh závažnosti: **kritický** – brání dokončit klíčový scénář; *
 - **Zdůvodnění:** WCAG 2.4.11 (AA) je splněné jen těsně (je vidět kousek rámečku), 2.4.12 (AAA) splněné není; uživatel klávesnice nepřečte, na čem je.
 - **Návrh:** při fokusu posunout osu tak, aby byl blok celý vidět (`scroll-padding-inline-start` o šířku sloupce sálů nebo `scrollIntoView`).
 
-![Fokus na bloku 13:30 schovaný pod sloupcem sálů](img/focus-timeline.png)
+![Fokus na bloku 13:30 schovaný pod sloupcem sálů](review-img/focus-timeline.png)
 
 ### N11 – Stejné názvy ikonových tlačítek u různých termínů (drobný)
 
@@ -170,7 +170,7 @@ Návrh závažnosti: **kritický** – brání dokončit klíčový scénář; *
 - **Zdůvodnění:** pomůcka pro testování je součástí ostrého rozhraní a míchá se s přihlašovacím formulářem; skutečný návštěvník neví, co znamená. Heuristika 8 (minimalistický design) a 2.
 - **Návrh:** označit jako ukázku („Vyzkoušet s ukázkovým CinePassem“) nebo oddělit od formuláře.
 
-![Přihlášení CinePass s odkazem na ukázkové údaje](img/S1-07.png)
+![Přihlášení CinePass s odkazem na ukázkové údaje](review-img/S1-07.png)
 
 ### N13 – Datum a ročník se liší od specifikace (drobný)
 
@@ -214,7 +214,7 @@ Návrh závažnosti: **kritický** – brání dokončit klíčový scénář; *
 - **Zdůvodnění:** na telefonu zabírá opakování první obrazovku, čas a sál jsou až pod ní. Heuristika 8.
 - **Návrh:** podtitul vynechat, pokud jen opakuje název.
 
-![Detail filmu](img/p-detail.png)
+![Detail filmu](review-img/p-detail.png)
 
 ### N19 – SEO: stejné titulky repríz a dlouhé popisy (drobný)
 
@@ -243,6 +243,17 @@ Na stránce Program je atribut `aria-live="polite"` na celé sekci s výpisem. P
 ---
 
 ## Kognitivní průchod
+
+Kognitivní průchod (Wharton a kol., 1994) hodnotí, jak snadno zvládne úlohu nový uživatel bez návodu. U každého kroku scénáře odpovídáme na čtyři otázky:
+
+| Otázka | Co zjišťuje |
+|---|---|
+| **Q1** | Chce uživatel v tomto kroku udělat právě to, co web vyžaduje? Odpovídá krok jeho cíli? |
+| **Q2** | Všimne si, že potřebný ovládací prvek existuje (je vidět a je na očekávaném místě)? |
+| **Q3** | Pozná, že tento ovládací prvek vede k jeho cíli (srozumitelný popisek, ikona)? |
+| **Q4** | Pozná po akci ze zpětné vazby webu, že postupuje správně? |
+
+Odpovědi jsou **ano**, **částečně** nebo **ne**; pomlčka znamená krok, ve kterém uživatel nic nevolí (jen vidí výsledek). Každé „částečně“ nebo „ne“ je kandidát na nález a je u něj uveden v kapitole Kandidáti na nálezy.
 
 **Scénář 1 – film s debatou a rezervace na CinePass (mobil)**
 
@@ -292,7 +303,7 @@ Na stránce Program je atribut `aria-live="polite"` na celé sekci s výpisem. P
 - **Responzivita a výkon:** žádné vodorovné přetečení na šířkách 320–1920 px; LCP 1,1–2,2 s na zpomaleném telefonu.
 - **Bezpečnost:** text z adresy se vždy escapuje, pokus o vložení skriptu na 5 stránkách nevyšel.
 
-![Kolize v diáři s nabídkou jiného termínu](img/S3b-dialog.png) ![Varování o přesunu s trasou na mapě](img/S3-03.png)
+![Kolize v diáři s nabídkou jiného termínu](review-img/S3b-dialog.png) ![Varování o přesunu s trasou na mapě](review-img/S3-03.png)
 
 ---
 

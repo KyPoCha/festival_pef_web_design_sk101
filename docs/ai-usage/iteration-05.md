@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Období** | od 30. 11. 2026 |
-| **Výstupy iterace** | `review.md` (metodika a nálezy), prezentace na cvičení 6; pracovní podklady `docs/cross-review/plan-review-109.md` a `review-109-nalezy.md` (oba i jako PDF) |
+| **Výstupy iterace** | `review.md` (metodika a nálezy), prezentace na cvičení 6; pracovní podklad `docs/cross-review/plan-review-109.md` (i jako PDF); nálezy v `review.md` a `review.pdf` se snímky v `review-img/` |
 | **Odevzdání** | cvičení 6 |
 
 Tento soubor popisuje jen to, co udělala a strojově zkontrolovala AI. Co udělal a zkontroloval tým, zapisuje tým. Podle zadání AI nálezy jen navrhuje; každý nález musí tým sám ověřit a zdůvodnit.

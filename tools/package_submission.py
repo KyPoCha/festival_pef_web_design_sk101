@@ -25,12 +25,12 @@ DELIVERABLES = {
     2: ["prototype", "progress-02.md"],
     3: ["web", "progress-03.md"],
     4: ["web", "project-specification.md", "progress-04.md"],
-    5: ["review.md"],
+    5: ["review.md", "review-img"],
     "review": ["web", "project-specification.md"],
 }
 PRESENTATION_SUFFIXES = {".odp", ".pptx", ".ppt", ".pdf"}
 JUNK = {".DS_Store", "Thumbs.db"}
-PLACEHOLDER = re.compile(r"doplnit|_jméno_|TODO", re.IGNORECASE)
+PLACEHOLDER = re.compile(r"_doplnit_|\[DOPLNIT\]|_jméno_|TODO")  # jen zástupná místa, ne běžné slovo „doplnit“
 
 errors, warnings = [], []
 
